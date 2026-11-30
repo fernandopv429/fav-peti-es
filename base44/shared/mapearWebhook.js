@@ -440,13 +440,26 @@ export function mapearCasoDeWebhook(data) {
     // contratação irregular); é a GRATIFICAÇÃO DE FUNÇÃO do Grupo B da CCT —
     // Vigilante/Monitor de Segurança Eletrônica, 5% do piso (decisão do
     // usuário, 17/11/2026, Vânia).
-    const teseMonitoramento = /cftv|c[âa]meras?|monitorament|monitor de seguran/i.test(txtDesvio);
+    const RX_MONITOR = /cftv|c[âa]meras?|monitorament|monitor de seguran/i;
+    const teseMonitoramento = RX_MONITOR.test(txtDesvio);
     if (ehVigilante && teseDePorteiro) {
       caso.desvio_descartado = txtDesvio;
     } else if (ehVigilante && teseMonitoramento) {
       caso.tem_gratificacao = true;
       caso.gratificacao_tipo = 'monitor_eletronico';
       caso.gratificacao_atividades = txtDesvio;
+      // O CFTV vira gratificação, mas as DEMAIS atividades da lista (recepção,
+      // cadastro, limpeza, brigada…) são alheias à função de vigilante e
+      // continuam sendo desvio. Antes a lista inteira ia para a gratificação e
+      // o desvio sumia da peça (Julio Cesar, 30/11/2026).
+      const outras = txtDesvio
+        .split(/[,;\n]|\s+e\s+|\s+-\s+/i)
+        .map((s) => s.trim().replace(/[.\s]+$/, ''))
+        .filter((s) => s && !RX_MONITOR.test(s));
+      if (outras.length) {
+        caso.tem_desvio = true;
+        caso.desvio_atividades = outras.join(', ');
+      }
     } else if (ehVigilante) {
       caso.tem_desvio = true;
       caso.desvio_atividades = d.funcoes_acumuladas || '';
