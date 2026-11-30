@@ -23,7 +23,8 @@ export default function AprovacaoEntrevista({ casoId }) {
         motivo: motivo || undefined,
       });
       if (res?.data?.ok) {
-        setResultado(status === 'aprovado' ? 'Aprovação enviada' : 'Reprovação enviada');
+        const rotulo = status === 'aprovado' ? 'Aprovada' : 'Reprovada';
+        setResultado(res.data.enviado ? `${rotulo} e enviada` : `${rotulo} (registrada, não enviada ao Fav Sales)`);
       } else {
         window.alert(`Não foi possível enviar: ${res?.data?.erro || 'erro desconhecido'}`);
       }

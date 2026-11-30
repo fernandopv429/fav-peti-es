@@ -22,34 +22,57 @@ export default async function (req) {
     }
 
     let idEntrevista = entrevista_id;
-    if (!idEntrevista && caso_id) {
-      const caso = await base44.entities.CasoTrabalhista.get(caso_id);
-      idEntrevista = caso?.origem_evento_id;
-    }
-    if (!idEntrevista) {
-      return Response.json({ erro: 'entrevista_id não informado (nem encontrado no caso)' }, { status: 400 });
+    let caso = null;
+    if (caso_id) {
+      caso = await base44.entities.CasoTrabalhista.get(caso_id);
+      if (!idEntrevista) idEntrevista = caso?.origem_evento_id;
     }
 
-    const body = { entrevista_id: idEntrevista, status };
-    if (motivo) body.motivo = motivo;
-
-    const res = await fetch(URL_EXTERNA, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': secrets.get('APROVACAO_API_KEY'),
-      },
-      body: JSON.stringify(body),
-    });
-
-    const texto = await res.text();
-    let dados;
-    try { dados = JSON.parse(texto); } catch { dados = { resposta: texto }; }
-
-    if (!res.ok) {
-      return Response.json({ erro: `sistema externo respondeu ${res.status}`, detalhe: dados }, { status: 502 });
+    // Tenta enviar ao Fav Sales. Falha no envio NÃO impede o registro local:
+    // o endereço externo está fora do ar (30/11/2026) e a aprovação fica salva
+    // no caso, marcada como não enviada, para reenvio depois.
+    let enviado = false;
+    let erroEnvio = '';
+    let dados = null;
+    if (idEntrevista) {
+      const body = { entrevista_id: idEntrevista, status };
+      if (motivo) body.motivo = motivo;
+      try {
+        const res = await fetch(URL_EXTERNA, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-api-key': secrets.get('APROVACAO_API_KEY') },
+          body: JSON.stringify(body),
+        });
+        const texto = await res.text();
+        try { dados = JSON.parse(texto); } catch { dados = { resposta: texto }; }
+        enviado = res.ok;
+        if (!res.ok) erroEnvio = `sistema externo respondeu ${res.status}`;
+      } catch (e) {
+        erroEnvio = e.message;
+      }
+    } else {
+      erroEnvio = 'id da entrevista não encontrado no caso';
     }
-    return Response.json({ ok: true, entrevista_id: idEntrevista, status, resposta: dados });
+
+    if (caso) {
+      await base44.entities.CasoTrabalhista.update(caso.id, {
+        analise_json: {
+          ...(caso.analise_json || {}),
+          aprovacao: {
+            status,
+            motivo: motivo || null,
+            por: user.email,
+            em: new Date().toISOString(),
+            enviado_fav_sales: enviado,
+            erro_envio: erroEnvio || null,
+          },
+        },
+      });
+    } else if (!enviado) {
+      return Response.json({ erro: erroEnvio, detalhe: dados }, { status: 502 });
+    }
+
+    return Response.json({ ok: true, enviado, erro_envio: erroEnvio || null, entrevista_id: idEntrevista, status });
   } catch (error) {
     return Response.json({ erro: error.message }, { status: 500 });
   }
