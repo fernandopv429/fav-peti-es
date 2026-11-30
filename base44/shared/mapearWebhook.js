@@ -202,6 +202,7 @@ export function mapearCasoDeWebhook(data) {
     );
 
   caso.recl1_logradouro = endReclamada(1, r1);
+  if (d.RECL1_END_MANUAL) caso.recl1_endereco_manual = true;
   caso.recl2_nome = pick(d, 'RECL2_NOME') || r2.razao_social || '';
   caso.recl2_cnpj = pick(d, 'RECL2_CNPJ') || r2.cnpj || '';
   caso.recl2_logradouro = endReclamada(2, r2);

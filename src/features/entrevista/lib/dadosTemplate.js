@@ -487,7 +487,9 @@ export function montarDadosTemplate({ caso = {}, calculos = [], attrs = {}, dado
   // por uma razão social retornada pela Receita (pode ser entidade diversa).
   dados.RECLAMADA1_RAZAO = caso.recl1_nome || (r1 && r1.razao_social) || '[RAZÃO SOCIAL 1ª RECLAMADA]';
   dados.RECLAMADA1_CNPJ = (r1 && r1.cnpj) || caso.recl1_cnpj || '[CNPJ - confirmar]';
-  dados.RECLAMADA1_ENDERECO = (r1 && r1.endereco) || caso.recl1_logradouro || '[ENDEREÇO - confirmar]';
+  // Endereço corrigido à mão em "Preencher dados" vence o da Receita.
+  dados.RECLAMADA1_ENDERECO = (caso.recl1_endereco_manual && caso.recl1_logradouro)
+    || (r1 && r1.endereco) || caso.recl1_logradouro || '[ENDEREÇO - confirmar]';
   dados.RECLAMADA2_RAZAO = caso.recl2_nome || (r2 && r2.razao_social) || '';
   dados.RECLAMADA2_CNPJ = (r2 && r2.cnpj) || caso.recl2_cnpj || '';
   dados.RECLAMADA2_ENDERECO = caso.recl2_logradouro || (r2 && r2.endereco) || '';

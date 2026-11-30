@@ -47,7 +47,10 @@ export default function PreencherDadosCaso({ caso: c, onClose, onSalvo }) {
   useEffect(() => {
     if (!c) return;
     const v = {
-      salario: base.salario ? String(base.salario).replace('.', ',') : '',
+      // Só pré-preenche o salário que veio da entrevista. Piso da CCT ou valor
+      // de geração anterior aparecia aqui como se estivesse salvo, não era
+      // gravado no evento e a nova peça saía sem salário.
+      salario: base.salario && base.salario_origem === 'informado no evento' ? String(base.salario).replace('.', ',') : '',
       admissao: iso(base.data_admissao),
       rescisao: base.data_rescisao_presumida ? '' : iso(base.data_rescisao),
       continua: Boolean(base.continua_trabalhando),
@@ -74,8 +77,11 @@ export default function PreencherDadosCaso({ caso: c, onClose, onSalvo }) {
       const evento = await base44.entities.WebhookEvento.get(eventoId);
       const payload = evento?.payload || {};
       const novos = {};
-      if (mudou('salario')) novos.SALARIO = f.salario.trim();
-      if (mudou('admissao')) novos.DATA_ADMISSAO = f.admissao;
+      // Valor preenchido no formulário é sempre gravado: o que se vê é o que
+      // a peça usa, mesmo que o evento não tivesse o campo.
+      const dadosEv = payload.data || {};
+      if (f.salario.trim() && (mudou('salario') || !dadosEv.SALARIO)) novos.SALARIO = f.salario.trim();
+      if (f.admissao && (mudou('admissao') || !dadosEv.DATA_ADMISSAO)) novos.DATA_ADMISSAO = f.admissao;
       if (f.continua) novos.DATA_RESCISAO = 'CONTINUA_TRABALHANDO';
       else if (mudou('rescisao') || mudou('continua')) novos.DATA_RESCISAO = f.rescisao;
       if (mudou('escala')) novos.escala = f.escala.trim();
@@ -84,6 +90,7 @@ export default function PreencherDadosCaso({ caso: c, onClose, onSalvo }) {
       for (const [k, , , chaves] of IDENT) {
         if (!mudou(k)) continue;
         chaves.forEach((ch, i) => { novos[ch] = i === 0 ? String(f[k]).trim() : ''; });
+        if (k === 'r1end') novos.RECL1_END_MANUAL = true;
       }
       if (!Object.keys(novos).length) { toast.info('Nenhum dado foi alterado.'); setSalvando(false); return; }
       await base44.entities.WebhookEvento.update(eventoId, { payload: { ...payload, data: { ...(payload.data || {}), ...novos } } });
@@ -110,7 +117,8 @@ export default function PreencherDadosCaso({ caso: c, onClose, onSalvo }) {
         <p className="label-caps">Contrato</p>
         <div className="grid grid-cols-2 gap-3">
           <label className="col-span-2 text-xs space-y-1"><span className={marca('Salário')}>Salário-base (R$)</span>
-            <input className={campo} value={f.salario || ''} onChange={set('salario')} placeholder="1.912,07" /></label>
+            <input className={campo} value={f.salario || ''} onChange={set('salario')}
+              placeholder={base.salario && base.salario_origem !== 'informado no evento' ? `Vazio: usando ${String(base.salario).replace('.', ',')} (${base.salario_origem || 'estimado'})` : '1.912,07'} /></label>
           <label className="text-xs space-y-1"><span className={marca('Data de admissão')}>Admissão</span>
             <input type="date" className={campo} value={f.admissao || ''} onChange={set('admissao')} /></label>
           <label className="text-xs space-y-1"><span className={marca('Último dia')}>Último dia trabalhado</span>
