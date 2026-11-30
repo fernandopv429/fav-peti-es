@@ -453,7 +453,7 @@ export function mapearCasoDeWebhook(data) {
       // continuam sendo desvio. Antes a lista inteira ia para a gratificação e
       // o desvio sumia da peça (Julio Cesar, 30/11/2026).
       const outras = txtDesvio
-        .split(/[,;\n]|\s+e\s+|\s+-\s+/i)
+        .split(/[,;\n]/)
         .map((s) => s.trim().replace(/[.\s]+$/, ''))
         .filter((s) => s && !RX_MONITOR.test(s));
       if (outras.length) {
