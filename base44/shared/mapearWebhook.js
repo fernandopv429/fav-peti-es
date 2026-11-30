@@ -306,6 +306,8 @@ export function mapearCasoDeWebhook(data) {
     }
   }
   caso.salario = parseBRL(pick(d, 'SALARIO', 'salario'));
+  // Gravado pelo "Preencher dados" quando o salário mantido é a estimativa (CCT etc.).
+  if (caso.salario && pick(d, 'SALARIO_ORIGEM')) caso.salario_origem_evento = String(pick(d, 'SALARIO_ORIGEM')).trim();
   caso.funcao = pick(d, 'FUNCAO', 'cargo') || r1.cargo || '';
   caso.tipo_dispensa = mapearTipoDispensa(pick(d, 'tipo_dispensa', 'TIPO_DISPENSA'));
 

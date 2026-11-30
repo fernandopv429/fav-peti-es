@@ -396,6 +396,10 @@ export default async function(req) {
           'Salário não informado no evento e piso não localizado (nem nas cláusulas da CCT consultada, nem na base de CCTs cadastradas): a peça está SEM base de cálculo. Preencher o salário antes de exportar.'
         );
       }
+    } else if (caso.salario_origem_evento) {
+      // Estimativa mantida no "Preencher dados": preserva a fonte e o alerta.
+      caso.salario_origem = caso.salario_origem_evento;
+      avisosDados.push(`Salário não informado na entrevista: mantido o valor do ${caso.salario_origem} (R$ ${Number(caso.salario).toFixed(2).replace('.', ',')}). CONFIRMAR com holerite/CTPS antes de protocolar.`);
     } else {
       caso.salario_origem = 'informado no evento';
     }

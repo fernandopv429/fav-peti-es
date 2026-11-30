@@ -47,12 +47,11 @@ export default function PreencherDadosCaso({ caso: c, onClose, onSalvo }) {
   useEffect(() => {
     if (!c) return;
     const v = {
-      // Só pré-preenche o salário que veio da entrevista. Piso da CCT ou valor
-      // de geração anterior aparecia aqui como se estivesse salvo, não era
-      // gravado no evento e a nova peça saía sem salário.
-      salario: base.salario && base.salario_origem === 'informado no evento' ? String(base.salario).replace('.', ',') : '',
+      // Pré-preenche com o valor usado na peça (entrevista, CCT etc.); a origem
+      // aparece ao lado do campo e é gravada junto ao salvar.
+      salario: base.salario ? String(base.salario).replace('.', ',') : '',
       admissao: iso(base.data_admissao),
-      rescisao: base.data_rescisao_presumida ? '' : iso(base.data_rescisao),
+      rescisao: iso(base.data_rescisao),
       continua: Boolean(base.continua_trabalhando),
       escala: base.escala || '',
       horario: base.jornada_horario || '',
@@ -67,6 +66,14 @@ export default function PreencherDadosCaso({ caso: c, onClose, onSalvo }) {
   const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const marca = (nome) => (pend.some((p) => p.startsWith(nome)) ? 'text-destructive' : 'text-muted-foreground');
   const mudou = (k) => String(f[k] ?? '') !== String(inicial[k] ?? '');
+  // Fonte do valor pré-preenchido (some quando o usuário edita o campo).
+  const origemSal = base.salario && base.salario_origem && base.salario_origem !== 'informado no evento' ? base.salario_origem : '';
+  const origemResc = base.data_rescisao_presumida
+    ? 'presumida na data da elaboração (contrato sem data de saída)'
+    : base.data_rescisao_origem || '';
+  const Fonte = ({ k, texto }) => (texto && !mudou(k)
+    ? <span className="block text-[11px] text-warning">Fonte: {texto}. Confira ou edite.</span>
+    : null);
 
   const salvar = async () => {
     const eventoId = c?.analise_json?.evento_id;
@@ -80,7 +87,14 @@ export default function PreencherDadosCaso({ caso: c, onClose, onSalvo }) {
       // Valor preenchido no formulário é sempre gravado: o que se vê é o que
       // a peça usa, mesmo que o evento não tivesse o campo.
       const dadosEv = payload.data || {};
-      if (f.salario.trim() && (mudou('salario') || !dadosEv.SALARIO)) novos.SALARIO = f.salario.trim();
+      if (f.salario.trim() && mudou('salario')) {
+        novos.SALARIO = f.salario.trim();
+        novos.SALARIO_ORIGEM = '';
+      } else if (f.salario.trim() && !dadosEv.SALARIO) {
+        // Mantém o valor estimado e a fonte dele (CCT etc.) na peça refeita.
+        novos.SALARIO = f.salario.trim();
+        if (origemSal) novos.SALARIO_ORIGEM = origemSal;
+      }
       if (f.admissao && (mudou('admissao') || !dadosEv.DATA_ADMISSAO)) novos.DATA_ADMISSAO = f.admissao;
       if (f.continua) novos.DATA_RESCISAO = 'CONTINUA_TRABALHANDO';
       else if (mudou('rescisao') || mudou('continua')) novos.DATA_RESCISAO = f.rescisao;
@@ -117,12 +131,13 @@ export default function PreencherDadosCaso({ caso: c, onClose, onSalvo }) {
         <p className="label-caps">Contrato</p>
         <div className="grid grid-cols-2 gap-3">
           <label className="col-span-2 text-xs space-y-1"><span className={marca('Salário')}>Salário-base (R$)</span>
-            <input className={campo} value={f.salario || ''} onChange={set('salario')}
-              placeholder={base.salario && base.salario_origem !== 'informado no evento' ? `Vazio: usando ${String(base.salario).replace('.', ',')} (${base.salario_origem || 'estimado'})` : '1.912,07'} /></label>
+            <input className={campo} value={f.salario || ''} onChange={set('salario')} placeholder="1.912,07" />
+            <Fonte k="salario" texto={origemSal} /></label>
           <label className="text-xs space-y-1"><span className={marca('Data de admissão')}>Admissão</span>
             <input type="date" className={campo} value={f.admissao || ''} onChange={set('admissao')} /></label>
           <label className="text-xs space-y-1"><span className={marca('Último dia')}>Último dia trabalhado</span>
-            <input type="date" className={campo} value={f.rescisao || ''} onChange={set('rescisao')} disabled={f.continua} /></label>
+            <input type="date" className={campo} value={f.rescisao || ''} onChange={set('rescisao')} disabled={f.continua} />
+            {!f.continua && <Fonte k="rescisao" texto={origemResc} />}</label>
           <label className="col-span-2 flex items-center gap-2 text-xs text-muted-foreground">
             <input type="checkbox" checked={!!f.continua} onChange={set('continua')} /> Continua trabalhando</label>
           <label className="text-xs space-y-1"><span className={marca('Escala')}>Escala</span>
