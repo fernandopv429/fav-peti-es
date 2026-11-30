@@ -20,6 +20,7 @@ import {
 import ComentarioTrecho from '@/features/entrevista/components/ComentarioTrecho';
 import EscolherTopico from '@/features/entrevista/components/EscolherTopico';
 import FilaWebhooks from '@/features/entrevista/components/FilaWebhooks';
+import PainelCct from '@/features/entrevista/components/PainelCct';
 import AprovacaoEntrevista from '@/features/entrevista/components/AprovacaoEntrevista';
 import { montarDadosTemplate, aplicarDanoMoral } from '@/features/entrevista/lib/dadosTemplate';
 
@@ -52,6 +53,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
   // Histórico técnico da sessão (traços de ferramentas, retornos de API e
   // erros) — alimenta apenas o modal de logs.
   const [messages, setMessages] = useState([]);
+  const [analiseCaso, setAnaliseCaso] = useState(null);
   const [logsOpen, setLogsOpen] = useState(false);
   const consoleLogs = useConsoleLogs();
   const [generating, setGenerating] = useState(false);
@@ -305,6 +307,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
     setAttrs(caso);
     setCasoWebhook({ caso, entrevista_texto: casoDb.entrevista_texto || '' });
     setCasoDbId(casoDb.id || null);
+    setAnaliseCaso(aj);
   };
 
   // Relê o modelo oficial NA HORA de exportar. O template era carregado uma vez,
@@ -446,7 +449,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
 
       {/* Corpo: documento. O container NÃO rola — quem rola é o painel de
           dentro, que precisa de `min-h-0` para encolher abaixo do conteúdo. */}
-      <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+      <div className="flex-1 flex min-h-0 overflow-hidden">
         {/* Documento */}
         <div className="relative flex flex-col flex-1 min-h-0 min-w-0 bg-[hsl(43_12%_90%)]">
           {listaTopicosAberta && docHtml && (
@@ -559,6 +562,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
             )}
           </div>
         </div>
+        {docHtml && analiseCaso && <PainelCct analise={analiseCaso} />}
       </div>
       {(trechoSelecionado || topicoEscolhido) && (
         <ComentarioTrecho
