@@ -8,10 +8,10 @@ import { useCasosWebhook } from "@/features/entrevista/useCasosWebhook";
  */
 const ABAS = [
   { label: "Início", path: "/" },
-  // Tela de trabalho do caso aberto (era "Entrevistas"; renomeada 01/12/2026).
-  { label: "Revisão", path: "/entrevista" },
   // Listas de petições (Fila, Aguardando, Revisadas, Protocoladas) — 01/12/2026.
   { label: "Petições", path: "/peticoes", contador: true },
+  // Tela de trabalho do caso aberto (era "Entrevistas"; renomeada 01/12/2026).
+  { label: "Revisão", path: "/entrevista" },
   { label: "Modelos", path: "/modelos" },
   { label: "Webhooks", path: "/webhooks" },
   { label: "Usuários e acessos", path: "/usuarios-acessos", soAdmin: true },

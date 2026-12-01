@@ -15,8 +15,8 @@ const NAV = [
   {
     group: "Petições",
     items: [
-      { label: "Revisão", icon: MessagesSquare, path: "/entrevista" },
       { label: "Petições", icon: Inbox, path: "/peticoes" },
+      { label: "Revisão", icon: MessagesSquare, path: "/entrevista" },
       { label: "Modelos", icon: FolderOpen, path: "/modelos" },
       { label: "Webhooks", icon: Webhook, path: "/webhooks" },
       { label: "Usuários e acessos", icon: Users, path: "/usuarios-acessos" },
