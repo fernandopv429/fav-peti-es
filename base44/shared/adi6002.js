@@ -159,13 +159,16 @@ export function tabelaLES(calculos = [], { pedidosSemValor = [], pedidosS = [] }
   return { L, E, S: pedidosS, semValor: pedidosSemValor, total };
 }
 
-export function avisosAdi6002({ calculos = [], rito = '', pedidosSemValor = [], pedidosS = [] } = {}) {
+export function avisosAdi6002({ calculos = [], rito = '', pedidosSemValor = [], pedidosS = [], dentroAlcada = false } = {}) {
   const t = tabelaLES(calculos, { pedidosSemValor, pedidosS });
   const brl = (n) => `R$ ${n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const out = [];
   out.push(`ADI 6.002, tabela de pedidos. L (líquido, o valor LIMITA a condenação): ${t.L.join('; ') || 'nenhum'}. E (estimado justificado, não limita): ${t.E.join('; ') || 'nenhum'}. S (sem conteúdo econômico): ${t.S.join('; ') || 'declaratórios e obrigações de fazer do rol'}. Soma calculada: ${brl(t.total)}. Estimativa mais vulnerável: horas extras (a defesa dirá que quem narra a jornada sabe calcular); conferir os parâmetros.`);
   if (t.semValor.length) out.push(`ADI 6.002: pedido(s) sem valor, PREENCHER antes de protocolar: ${t.semValor.join('; ')}.`);
   out.push('ADI 6.002, vigência: a regra vale para ações ajuizadas após a publicação da ata do julgamento (data ainda não conferida). Conferir a data; se a inicial puder ser distribuída antes, o protocolo imediato preserva o regime anterior. Conferir também e apagar a marca em VERMELHO do tópico "DO VALOR DOS PEDIDOS".');
+  // Rito SEMPRE ordinário (regra do Luis, 01/12/2026): com valor dentro da
+  // alçada do sumaríssimo, o advogado é avisado de que o juízo pode converter.
+  if (dentroAlcada) out.push('Rito: a peça sai pelo rito ORDINÁRIO (regra do escritório), mas o valor da causa está dentro de 40 salários mínimos, alçada do sumaríssimo (art. 852-A da CLT). O juízo pode converter o rito de ofício; confira antes de protocolar.');
   if (/suma/i.test(rito)) out.push('ADI 6.002, rito SUMARÍSSIMO: o art. 852-B da CLT exige pedido líquido; a justificativa ajuda, mas o risco de limitação ao valor indicado é maior.');
   return out;
 }
