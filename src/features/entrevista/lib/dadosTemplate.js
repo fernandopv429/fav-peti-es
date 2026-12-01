@@ -54,6 +54,17 @@ export function aplicarVinculo(dados, caso = {}, blocoIA = '') {
   if (v.vinculo_pj_mei && !dados.VINC_PJ_FICTICIA) dados.VINC_PJ_FICTICIA = falta('inexistência material da PJ/MEI');
   // Diferenças do contrato único (superveniente) dependem do extrato/TRCT.
   dados.VALOR_FGTS_UNICIDADE = '[A PREENCHER: valor das diferenças de FGTS e 40% do contrato único]';
+  // Parágrafo das parcelas decorrentes (módulo 5.11), com as condições do
+  // caso: dobra só com concessivo vencido; saldo só se o último mês não foi pago.
+  const dobra = /dobro/i.test(String(dados.PERIODO_FERIAS_VENCIDAS || dados.PERIODO_FERIAS_VENCIDAS_CALC || ''));
+  dados.VINC_PARCELAS = [
+    'depósitos do Fundo de Garantia do Tempo de Serviço de todo o período não alcançado pela prescrição, acrescidos da indenização de 40%, com liberação mediante alvará ou, sendo inviável o depósito, pagamento direto ao reclamante',
+    'décimos terceiros salários',
+    `férias acrescidas do terço constitucional${dobra ? ', em dobro quanto ao período aquisitivo cujo período concessivo se esgotou sem fruição, na forma do artigo 137 da CLT' : ''}`,
+    'aviso prévio indenizado proporcional, na forma da Lei nº 12.506/2011',
+    ...(dados.VALOR_SALDO_SALARIO ? ['saldo de salário'] : []),
+    'e a entrega das guias para habilitação no seguro-desemprego, sob pena de indenização substitutiva, nos termos da Súmula nº 389, item II, do Colendo Tribunal Superior do Trabalho',
+  ].join('; ').replace('; e a entrega', '; e a entrega');
   return dados;
 }
 
