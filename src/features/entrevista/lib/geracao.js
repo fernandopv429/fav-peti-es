@@ -337,7 +337,8 @@ export async function gerarDadosPeca({ texto, fileUrls, attrs, onTool, redigirIA
     const pedidosSemValor = [];
     if (caso.tem_pensao) pedidosSemValor.push('pensão mensal vitalícia');
     if (calculos.some((c) => /a apurar/i.test(c.item || ''))) pedidosSemValor.push('10 minutos de descanso');
-    avisosAdi6002({ calculos, rito: soma > 0 && soma <= 40 * salarioMinimoEm(new Date()) ? 'sumaríssimo' : 'ordinário', pedidosSemValor })
+    // Rito sempre ordinário (regra do Luis, 01/12/2026); dentro da alçada, só aviso.
+    avisosAdi6002({ calculos, rito: 'ordinário', dentroAlcada: soma > 0 && soma <= 40 * salarioMinimoEm(new Date()), pedidosSemValor })
       .forEach((a) => notify(`⚖ ${a}`));
   } catch (e) {
     console.error(e);
