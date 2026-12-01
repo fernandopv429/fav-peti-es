@@ -561,7 +561,24 @@ export function calcularVerbasCaso(caso = {}, dadosCct = null) {
     itens.push({ item: 'Duração do contrato', memoria: `${meses} mês(es) / ${anos} ano(s) completo(s)`, valor: null });
   }
 
-  const saldo = saldoSalario(salario, caso.data_rescisao);
+  // VÍNCULO: saldo só quando o último mês NÃO foi pago (sentença-base: a
+  // empresa pagava o mês no início do seguinte e pagou — saldo indeferido).
+  const vinculo = caso.vinculo || null;
+  const saldo = caso.vinculo_ultimo_mes_pago ? null : saldoSalario(salario, caso.data_rescisao);
+  // Início das parcelas do período sem registro, limitado ao quinquênio
+  // (CF 7º, XXIX). Superveniente: só o período como PJ/MEI — o período CLT
+  // teve 13º e férias pagos na rescisão simulada.
+  const inicioVinculo = (() => {
+    if (!vinculo) return null;
+    const ini = parseData(vinculo.inicio_sem_registro || caso.data_admissao);
+    if (!ini) return null;
+    const q = new Date(); q.setFullYear(q.getFullYear() - 5);
+    return ini < q ? q : ini;
+  })();
+  if (vinculo) {
+    caso.tem_ferias_vencidas = true;
+    caso.ferias_vencidas_qtd = 99;
+  }
   if (saldo) itens.push({ item: 'Saldo de salário', memoria: `${saldo.dias} dia(s) do mês da rescisão (base 30)`, valor: saldo.valor });
 
   const ap = avisoPrevio(salario, anos, { acordo: isAcordo });
@@ -599,12 +616,15 @@ export function calcularVerbasCaso(caso = {}, dadosCct = null) {
         completos.push({ ini: new Date(ini), fim });
         ini = fim;
       }
-      for (const p of completos.slice(-qtdInf)) {
+      // Vínculo: todos os períodos completos do tempo sem registro (nunca
+      // houve férias), dentro do quinquênio.
+      const elegiveis = inicioVinculo ? completos.filter((p) => p.fim > inicioVinculo) : completos;
+      for (const p of elegiveis.slice(-qtdInf)) {
         const fimConcessivo = new Date(p.fim.getFullYear() + 1, p.fim.getMonth(), p.fim.getDate());
         periodos.push({ rotulo: `${p.ini.getFullYear()}/${p.fim.getFullYear()}`, dobro: saida > fimConcessivo });
       }
     }
-    const lista = periodos.length ? periodos : Array.from({ length: qtdInf }, () => ({ rotulo: '', dobro: false }));
+    const lista = periodos.length ? periodos : (vinculo ? [] : Array.from({ length: qtdInf }, () => ({ rotulo: '', dobro: false })));
     valorFeriasVencidas = round2(lista.reduce((s, p) => s + salario * (4 / 3) * (p.dobro ? 2 : 1), 0));
     const desc = lista.map((p) => `${p.rotulo || 'período'}${p.dobro ? ' (em dobro, art. 137 da CLT)' : ''}`).join(', ');
     itens.push({
