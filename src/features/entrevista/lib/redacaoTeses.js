@@ -177,6 +177,19 @@ export const ESPECIALISTAS = [
       'Você é advogado(a) trabalhista do escritório. Escreva apenas itens de lista, um por linha começando com "- ", fiéis à entrevista.',
   },
   {
+    // VÍNCULO (módulo v2, modelo v52, 01/12/2026): o capítulo é texto fixo do
+    // escritório; a IA escreve só os parágrafos de FATO (requisitos, PJ
+    // fictícia, dano concreto), com os fatos do item 15 da entrevista.
+    numero: 'vinculo',
+    nome: 'Reconhecimento de vínculo (fatos)',
+    campo: 'BLOCO_VINCULO',
+    ativo: (d, c) => !!c?.vinculo,
+    promptFixo: true,
+    instrucao: (d, c) => instrucaoVinculo(d, c),
+    promptPadrao:
+      'Você é advogado(a) trabalhista do escritório, especialista em reconhecimento de vínculo. Escreva apenas os parágrafos fáticos pedidos, cada um após seu marcador entre colchetes, fiéis à entrevista.',
+  },
+  {
     numero: 'enquadramento',
     nome: 'Enquadramento funcional',
     campo: 'BLOCO_ENQUADRAMENTO',
