@@ -178,6 +178,11 @@ export const ESPECIALISTAS = [
       'NÃO escreva: a fundamentação geral (ônus da prova, arts. 818 CLT/373 CPC, Súmula 212, requisitos da justa causa, norma coletiva), jurisprudência, o pedido final, valores em R$ nem título — tudo isso já está no modelo, antes e depois deste trecho. Separe os parágrafos com linha em branco.' +
       `\n\nRELATO DA ENTREVISTA:\n${c.dano_fatos || c.dano_observacao || c.relato_fatos || '(sem relato — escreva apenas que a reclamada não apontou fato concreto e determinado que configure falta grave, sem advertência ou suspensão anterior)'}`,
     promptPadrao: 'Você é advogado(a) trabalhista especialista em reversão de justa causa. Redija apenas os parágrafos fáticos, em prosa jurídica articulada, no padrão do escritório.' },
+  // VÍNCULO (módulo v2, modelo v52, 01/12/2026): só os parágrafos de fato.
+  // Espelha src/features/entrevista/lib/redacaoTeses.js.
+  { numero: 'vinculo', nome: 'Reconhecimento de vínculo (fatos)', campo: 'BLOCO_VINCULO', ativo: (d, c) => !!c?.vinculo, promptFixo: true,
+    instrucao: (d, c) => instrucaoVinculo(d, c),
+    promptPadrao: 'Você é advogado(a) trabalhista do escritório, especialista em reconhecimento de vínculo. Escreva apenas os parágrafos fáticos pedidos, cada um após seu marcador entre colchetes, fiéis à entrevista.' },
   { numero: 'enquadramento', nome: 'Enquadramento funcional', campo: 'BLOCO_ENQUADRAMENTO', ativo: (d) => !!(d.desvio_funcao || d.acumulo_funcao || d.gratificacao_funcao),
     instrucao: 'Escreva o capítulo COMPLETO de enquadramento funcional em prosa SUBSTANCIAL: (1) FATOS — atividades que configuram desvio/acúmulo/gratificação; (2) FUNDAMENTO — CLT e multa/adicional convencional da CCT; (3) JURISPRUDÊNCIA; (4) PEDIDO — adicional/multa com reflexos. Desvio/acúmulo/gratificação são ALTERNATIVOS — nunca cumule desvio com acúmulo (bis in idem). NÃO trate jornada/dano/rescisão.',
     promptPadrao: 'Você é advogado(a) trabalhista especialista em desvio, acúmulo e gratificação. Redija o capítulo COMPLETO em prosa argumentativa.' },
@@ -454,7 +459,7 @@ export async function redigirTesesIA({ caso, calculos, dadosCct, cctCadastrada, 
       modelos,
       attrs: attrs || attrsDoCaso(caso, dados),
       // Dano moral virou lista (v49): o exemplo antigo em prosa atrapalharia.
-      campos: ativos.map((e) => e.campo).filter((cp) => cp !== 'BLOCO_DANO_MORAL'),
+      campos: ativos.map((e) => e.campo).filter((cp) => cp !== 'BLOCO_DANO_MORAL' && cp !== 'BLOCO_VINCULO'),
     });
   } catch (e) {
     referenciasTexto = '';
