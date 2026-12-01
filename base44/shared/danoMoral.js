@@ -77,7 +77,8 @@ function itensFixosFim(d, caso) {
   if (d.salarios_em_aberto) out.push('Teve salários pagos com atraso ou não pagos');
   if (d.desconto_indevido || caso.tem_desconto_indevido) out.push('Sofreu descontos indevidos em sua remuneração');
   if (d.tem_ferias_vencidas) out.push('Não usufruiu nem recebeu as férias vencidas');
-  out.push('Teve o FGTS recolhido de forma incorreta');
+  // No vínculo o FGTS nunca foi depositado — já dito no item do registro.
+  if (!d.vinculo) out.push('Teve o FGTS recolhido de forma incorreta');
   out.push('Não recebeu corretamente as verbas rescisórias');
   return out;
 }
