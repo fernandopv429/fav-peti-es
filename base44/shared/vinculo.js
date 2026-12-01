@@ -181,6 +181,74 @@ export function parsearBlocoVinculo(texto) {
   return out;
 }
 
+function dataBR(iso) {
+  const i = dataIso(iso);
+  if (!i) return '';
+  const [a, m, d] = i.split('-');
+  return `${d}/${m}/${a}`;
+}
+
+function formaPagamento(txt) {
+  const t = String(txt || '').toLowerCase();
+  if (/pix/.test(t)) return 'por PIX';
+  if (/dinheiro|esp[eé]cie/.test(t)) return 'em dinheiro';
+  if (/transfer|dep[oó]sit|ted|conta/.test(t)) return 'por transferência bancária';
+  return 'diretamente ao reclamante';
+}
+
+/**
+ * Tokens e flags do capítulo de vínculo no modelo (v52). `blocoIA` é a
+ * resposta da IA (BLOCO_VINCULO), com os marcadores [PESSOALIDADE] etc.
+ * `diasAviso` e `dataRescisao` montam a data de saída projetada (OJ 82).
+ */
+export function dadosVinculo(caso = {}, { blocoIA = '', diasAviso = null } = {}) {
+  const v = caso.vinculo;
+  if (!v) return { vinculo: false };
+  const tipo = v.tipo;
+  const pjMei = tipo === 'pj' || tipo === 'mei' || tipo === 'superveniente';
+  const ia = parsearBlocoVinculo(blocoIA);
+  const out = {
+    vinculo: true,
+    vinculo_parcial: !!v.parcial,
+    vinculo_pj: tipo === 'pj',
+    vinculo_mei: tipo === 'mei',
+    vinculo_sem_registro: tipo === 'sem_registro',
+    vinculo_superveniente: tipo === 'superveniente',
+    vinculo_pj_mei: pjMei,
+    vinculo_foro: /^sim/i.test(String(v.vinc_eleicao_foro || '')),
+    vinculo_arbitragem: /^sim/i.test(String(v.vinc_arbitragem || '')),
+    VINC_FORMA_PAGAMENTO: formaPagamento(v.vinc_pagamento),
+    VINC_ADMISSAO_CLT: dataBR(v.vinc_clt_admissao) || v.vinc_clt_admissao || '',
+    VINC_DATA_RESCISAO_SIMULADA: dataBR(v.vinc_clt_rescisao) || v.vinc_clt_rescisao || '',
+    VINC_DATA_RETORNO: dataBR(v.vinc_clt_retorno) || v.vinc_clt_retorno || '',
+    VINC_PJ_OU_MEI: /MEI/i.test(String(v.vinc_forma || '')) ? 'microempreendedor individual' : 'pessoa jurídica',
+    ...ia,
+  };
+  // Identificação da PJ/MEI só com o que se sabe (sem lacuna no meio da frase).
+  const cnpj = String(v.vinc_cnpj || '').trim();
+  const razao = String(v.vinc_razao_social || '').trim();
+  const abertura = dataBR(v.vinc_data_constituicao) || String(v.vinc_data_constituicao || '').trim();
+  if (tipo === 'mei') {
+    out.VINC_PJ_IDENT = 'a formalização como microempreendedor individual'
+      + (cnpj ? `, sob o CNPJ nº ${cnpj}` : '') + (abertura ? `, inscrição promovida em ${abertura}` : '');
+  } else {
+    out.VINC_PJ_IDENT = (razao ? `a constituição da pessoa jurídica ${razao}` : 'a constituição de pessoa jurídica')
+      + (cnpj ? `, inscrita no CNPJ sob o nº ${cnpj}` : '') + (abertura ? `, constituída em ${abertura}` : '');
+  }
+  // Saída projetada (OJ 82 da SDI-1): rescisão + dias de aviso.
+  const r = parseD(caso.data_rescisao);
+  if (r && Number(diasAviso) > 0) {
+    const p = new Date(r); p.setDate(p.getDate() + Number(diasAviso));
+    out.DATA_SAIDA_PROJETADA = dataBR(p.toISOString().slice(0, 10));
+  } else {
+    out.DATA_SAIDA_PROJETADA = dataBR(caso.data_rescisao);
+  }
+  // Sem o parágrafo da IA, o requisito sai com frase genérica? Não: o módulo
+  // proíbe fórmula genérica. O token fica vazio e a seção some; o aviso de
+  // subordinação insuficiente avisa o advogado.
+  return out;
+}
+
 /** Quantos fatos concretos de subordinação a entrevista trouxe (regra: ≥ 3). */
 export function fatosSubordinacao(caso = {}) {
   const v = caso.vinculo || {};
