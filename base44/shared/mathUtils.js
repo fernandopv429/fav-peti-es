@@ -631,6 +631,32 @@ export function calcularVerbasCaso(caso = {}, dadosCct = null) {
     });
   }
 
+  // VÍNCULO — 13º SALÁRIOS dos anos anteriores ao da saída (o do ano da saída
+  // já é o "13º proporcional"). Nunca houve pagamento no período sem registro.
+  // Ano de início: meses com 15 dias ou mais (Lei 4.090/62, art. 1º, § 2º).
+  if (vinculo && salario && inicioVinculo) {
+    const fimAno = parseData(dataFim) || parseData(caso.data_rescisao);
+    const anos13 = [];
+    if (fimAno) {
+      for (let ano = inicioVinculo.getFullYear(); ano < fimAno.getFullYear(); ano++) {
+        let avos = 12;
+        if (ano === inicioVinculo.getFullYear()) {
+          avos = 12 - inicioVinculo.getMonth() - (inicioVinculo.getDate() > 17 ? 1 : 0);
+        }
+        if (avos > 0) anos13.push({ ano, avos });
+      }
+    }
+    const v13 = round2(anos13.reduce((s, a) => s + (salario / 12) * a.avos, 0));
+    if (v13 > 0) {
+      itens.push({
+        item: '13º salários (período sem registro)',
+        memoria: anos13.map((a) => `${a.ano}: ${a.avos}/12`).join('; ') + ` × ${formatBRL(salario)}`,
+        valor: v13,
+        resumo: anos13.map((a) => (a.avos === 12 ? `${a.ano} integral` : `${a.ano}, ${a.avos}/12`)).join('; '),
+      });
+    }
+  }
+
   if (ap && valor13 != null && valorFerias != null) {
     const baseIncontroversa = round2((saldo?.valor || 0) + ap.valor + valor13 + valorFerias + valorFeriasVencidas);
     itens.push({ item: 'Multa do art. 467 da CLT', memoria: `50% sobre saldo + aviso prévio + 13º + férias +1/3${valorFeriasVencidas ? ' (proporcionais e vencidas)' : ''} (verbas incontroversas)`, valor: round2(baseIncontroversa * 0.5) });
@@ -647,9 +673,14 @@ export function calcularVerbasCaso(caso = {}, dadosCct = null) {
     }
   }
 
-  const fg = fgtsPeriodo(salario, mesesProjetados, { multaPct: isAcordo ? 0.2 : 0.4 });
+  // Vínculo superveniente: depósitos só do período como PJ/MEI (o período CLT
+  // foi depositado); as diferenças do contrato único vão para pedido próprio.
+  const mesesFgts = vinculo && inicioVinculo
+    ? (mesesContrato(inicioVinculo.toISOString().slice(0, 10), dataFim) ?? mesesProjetados)
+    : mesesProjetados;
+  const fg = fgtsPeriodo(salario, mesesFgts, { multaPct: isAcordo ? 0.2 : 0.4 });
   if (fg) {
-    itens.push({ item: 'FGTS do período (8%)', memoria: `8% × ${mesesProjetados} meses (proj. aviso prévio)`, valor: fg.deposito });
+    itens.push({ item: 'FGTS do período (8%)', memoria: `8% × ${mesesFgts} meses (proj. aviso prévio)${vinculo ? ' — período sem registro, nenhum depósito' : ''}`, valor: fg.deposito });
     itens.push({
       item: isAcordo ? 'Multa de 20% do FGTS (acordo)' : 'Multa de 40% do FGTS',
       memoria: isAcordo ? '20% sobre os depósitos (art. 484-A, II, CLT — acordo)' : '40% sobre os depósitos',
