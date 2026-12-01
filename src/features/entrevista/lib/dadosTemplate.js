@@ -38,6 +38,7 @@ import { avaliarInfortunio, descricaoNaFrase } from '../../../../base44/shared/i
 import { itensDanoMoral, fraseSaudeDanoMoral, complementoJornadaDanoMoral } from '../../../../base44/shared/danoMoral.js';
 import { REMISSAO_E, modulosEstimativa } from '../../../../base44/shared/adi6002.js';
 import { dadosVinculo } from '../../../../base44/shared/vinculo.js';
+import { dadosFolgas, fraseFolga4x2 } from '../../../../base44/shared/folgas.js';
 
 // VÍNCULO (módulo v2, modelo v52): tokens e flags do capítulo de
 // reconhecimento de vínculo. Parágrafo de requisito sem fato da IA vira
@@ -203,6 +204,9 @@ export const CAMPOS_TEMPLATE = [
   'VINC_NAO_EVENTUALIDADE', 'VINC_SUBORDINACAO', 'VALOR_13_VINCULO', 'PERIODO_13_VINCULO',
   'VALOR_SEGURO_DESEMPREGO', 'SEGURO_DESEMPREGO_RESUMO', 'VALOR_DANO_MATERIAL_PJ', 'VALOR_FGTS_UNICIDADE',
   'VINC_FRASE_REGISTRO', 'VINC_RETORNO_FRASE', 'VINC_DECLARACAO', 'VINC_PARCELAS',
+  // Folgas trabalhadas (modelo v53).
+  'FT_PAR_FATOS', 'FT_PAR_CALCULO', 'FT_PAR_REFLEXOS', 'FT_PAR_464', 'FT_REMUN_FRASE', 'FT_FERIADOS',
+  'FT_CLAUSULA_CCT', 'FT_DIAS_MES', 'FRASE_FOLGA_4X2',
 ];
 
 export const FLAGS_TEMPLATE = [
@@ -214,6 +218,7 @@ export const FLAGS_TEMPLATE = [
   'pensao_vitalicia', 'folgas_trabalhadas', 'tem_ferias_vencidas', 'tem_verba_por_hora', 'DEZ_MINUTOS_APURAR',
   'vinculo', 'vinculo_parcial', 'vinculo_pj', 'vinculo_mei', 'vinculo_sem_registro', 'vinculo_superveniente',
   'vinculo_pj_mei', 'vinculo_pj_mei_direto', 'vinculo_foro', 'vinculo_arbitragem',
+  'ft_variante_b', 'ft_variante_c', 'ft_sem_contraprestacao', 'ft_domingo_feriado', 'ft_sumula_444',
 ];
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -891,7 +896,9 @@ export function montarDadosTemplate({ caso = {}, calculos = [], attrs = {}, dado
   dados.estabilidade_doenca = flag(caso.tem_estabilidade || caso.tem_doenca) && infortunio.estabilidade !== false;
   dados.pensao_vitalicia = flag(caso.tem_pensao);
   dados.insalubridade = flag(caso.tem_insalubridade);
-  dados.folgas_trabalhadas = flag(caso.tem_ft || caso.val_ft || caso.ft_qtd_media);
+  // Ficha com "Folgas trabalhadas: Não" (tem_ft === false) prevalece sobre um
+  // val_ft perdido nos campos técnicos (módulo de folgas, item 5).
+  dados.folgas_trabalhadas = caso.tem_ft === false ? false : flag(caso.tem_ft || caso.val_ft || caso.ft_qtd_media);
   // No vínculo as férias vencidas saem do cálculo (todos os períodos sem registro).
   dados.tem_ferias_vencidas = flag(caso.tem_ferias_vencidas || (caso.vinculo && dados.VALOR_FERIAS_VENCIDAS));
 
@@ -1177,6 +1184,11 @@ export function montarDadosTemplate({ caso = {}, calculos = [], attrs = {}, dado
     dados.VALOR_HE_PRORROGACAO || dados.VALOR_HE_12X36 || dados.VALOR_ART71 || dados.VALOR_NOTURNO ||
     dados.VALOR_DEZ_MINUTOS || dados.VALOR_PERICULOSIDADE_HE || dados.FT_100
   );
+
+  // FOLGAS TRABALHADAS (módulo v1, modelo v53): parágrafos da variante, conta
+  // com o fator 2 explícito, reflexos com DSR amarrado à descaracterização.
+  Object.assign(dados, dadosFolgas(caso, (calculos || []).find((c) => c.item === 'Folgas trabalhadas (100%)'), dados));
+  dados.FRASE_FOLGA_4X2 = fraseFolga4x2(dados);
 
   // ADI 6.002: remissão dos pedidos estimados e tópico "DO VALOR DOS PEDIDOS".
   dados.REMISSAO_E = REMISSAO_E;
