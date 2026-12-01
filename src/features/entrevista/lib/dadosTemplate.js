@@ -38,7 +38,7 @@ import { avaliarInfortunio, descricaoNaFrase } from '../../../../base44/shared/i
 import { itensDanoMoral, fraseSaudeDanoMoral, complementoJornadaDanoMoral } from '../../../../base44/shared/danoMoral.js';
 import { REMISSAO_E, modulosEstimativa } from '../../../../base44/shared/adi6002.js';
 import { dadosVinculo } from '../../../../base44/shared/vinculo.js';
-import { dadosFolgas, fraseFolga4x2 } from '../../../../base44/shared/folgas.js';
+import { dadosFolgas, fraseFolga4x2, fraseInvalida4x2 } from '../../../../base44/shared/folgas.js';
 
 // VÍNCULO (módulo v2, modelo v52): tokens e flags do capítulo de
 // reconhecimento de vínculo. Parágrafo de requisito sem fato da IA vira
@@ -206,7 +206,7 @@ export const CAMPOS_TEMPLATE = [
   'VINC_FRASE_REGISTRO', 'VINC_RETORNO_FRASE', 'VINC_DECLARACAO', 'VINC_PARCELAS',
   // Folgas trabalhadas (modelo v53).
   'FT_PAR_FATOS', 'FT_PAR_CALCULO', 'FT_PAR_REFLEXOS', 'FT_PAR_464', 'FT_REMUN_FRASE', 'FT_FERIADOS',
-  'FT_CLAUSULA_CCT', 'FT_DIAS_MES', 'FRASE_FOLGA_4X2',
+  'FT_CLAUSULA_CCT', 'FT_DIAS_MES', 'FRASE_FOLGA_4X2', 'FRASE_4X2_INVALIDA',
 ];
 
 export const FLAGS_TEMPLATE = [
@@ -1189,6 +1189,7 @@ export function montarDadosTemplate({ caso = {}, calculos = [], attrs = {}, dado
   // com o fator 2 explícito, reflexos com DSR amarrado à descaracterização.
   Object.assign(dados, dadosFolgas(caso, (calculos || []).find((c) => c.item === 'Folgas trabalhadas (100%)'), dados));
   dados.FRASE_FOLGA_4X2 = fraseFolga4x2(dados);
+  dados.FRASE_4X2_INVALIDA = fraseInvalida4x2(dados);
 
   // ADI 6.002: remissão dos pedidos estimados e tópico "DO VALOR DOS PEDIDOS".
   dados.REMISSAO_E = REMISSAO_E;
