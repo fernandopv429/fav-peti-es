@@ -26,6 +26,8 @@ export const lerData = (s) => {
 const dataDe = (c) => lerData(c.created_date);
 // O caso não guarda a data da revisão; a última alteração é a melhor aproximação.
 const dataRevisao = (c) => lerData(c.updated_date || c.created_date);
+// Protocolada (01/12/2026): data da marcação; sem ela, a última alteração.
+const dataProtocolo = (c) => lerData(c.protocolada_em || c.updated_date || c.created_date);
 const diasDesde = (d, agora) => Math.max(0, Math.floor((agora - d) / DIA));
 
 const ehHonorario = (item) => /^Honor[aá]rios/i.test(item?.item || "");
@@ -148,10 +150,16 @@ export function calcularIndicadores(casos, periodoId = "30d", agora = new Date()
 
   const noPeriodo = casos.filter((c) => dataDe(c) >= inicio);
   const anterior = casos.filter((c) => { const d = dataDe(c); return d >= inicioAnterior && d < inicio; });
-  const revisadasNoPeriodo = noPeriodo.filter((c) => c.status === "pronto");
+  // Revisadas = revisão confirmada e AINDA NÃO protocolada (bate com a página
+  // Petições). Protocoladas contam pela data da marcação, no período.
+  const revisadasNoPeriodo = noPeriodo.filter((c) => c.status === "pronto" && !c.protocolada);
+  const revisadasTotalNoPeriodo = noPeriodo.filter((c) => c.status === "pronto" || c.protocolada);
+  const protocoladasNoPeriodo = casos.filter((c) => c.protocolada && dataProtocolo(c) >= inicio)
+    .sort((a, b) => dataProtocolo(b) - dataProtocolo(a));
+  const protocoladasAnterior = casos.filter((c) => { if (!c.protocolada) return false; const d = dataProtocolo(c); return d >= inicioAnterior && d < inicio; }).length;
 
   // Fila e casos parados
-  const naFila = casos.filter((c) => c.status !== "pronto" && c.status !== "aguardando_dados")
+  const naFila = casos.filter((c) => !c.protocolada && c.status !== "pronto" && c.status !== "aguardando_dados")
     .map((c) => ({ caso: c, dias: diasDesde(dataDe(c), agora) }))
     .sort((a, b) => b.dias - a.dias);
   const atrasados = naFila.filter((f) => f.dias >= DIAS_ALERTA).length;
@@ -178,10 +186,11 @@ export function calcularIndicadores(casos, periodoId = "30d", agora = new Date()
     titulo: b.titulo,
     casos: casos.filter((c) => dentro(dataDe(c), b)),
     recebidas: casos.filter((c) => dentro(dataDe(c), b)).length,
-    revisadas: casos.filter((c) => c.status === "pronto" && dentro(dataRevisao(c), b)).length,
+    revisadas: casos.filter((c) => c.status === "pronto" && !c.protocolada && dentro(dataRevisao(c), b)).length,
+    protocoladas: casos.filter((c) => c.protocolada && dentro(dataProtocolo(c), b)).length,
     valor: casos.filter((c) => dentro(dataDe(c), b)).reduce((s, c) => s + valorCausaEstimado(c), 0),
     // Fila ao fim do balde: chegou antes e ainda não estava revisado.
-    fila: casos.filter((c) => dataDe(c) < b.fim && (c.status !== "pronto" || dataRevisao(c) >= b.fim)).length,
+    fila: casos.filter((c) => !c.protocolada && dataDe(c) < b.fim && (c.status !== "pronto" || dataRevisao(c) >= b.fim)).length,
   }));
 
   // Pedidos: casos + valor somado
@@ -228,6 +237,7 @@ export function calcularIndicadores(casos, periodoId = "30d", agora = new Date()
       atrasados: naFila.filter((f) => f.dias >= DIAS_ALERTA).map((f) => f.caso),
       recebidas: noPeriodo,
       revisadas: revisadasNoPeriodo,
+      protocoladas: protocoladasNoPeriodo,
       porValor: [...noPeriodo].sort((a, b) => valorCausaEstimado(b) - valorCausaEstimado(a)),
       pendentes: pendentesLista,
     },
@@ -237,14 +247,18 @@ export function calcularIndicadores(casos, periodoId = "30d", agora = new Date()
     recebidas: noPeriodo.length,
     variacao: noPeriodo.length - anterior.length,
     revisadas: revisadasNoPeriodo.length,
-    taxaRevisao: noPeriodo.length ? Math.round((revisadasNoPeriodo.length / noPeriodo.length) * 100) : 0,
+    protocoladas: protocoladasNoPeriodo.length,
+    variacaoProtocoladas: protocoladasNoPeriodo.length - protocoladasAnterior,
+    // Taxa de revisão conta também as já protocoladas (todas foram revisadas).
+    taxaRevisao: noPeriodo.length ? Math.round((revisadasTotalNoPeriodo.length / noPeriodo.length) * 100) : 0,
     valorTotal,
     valorMedio: comValor ? valorTotal / comValor : 0,
     serie,
     funil: [
       { rotulo: "Recebidas", valor: noPeriodo.length, cor: "bg-foreground", lista: noPeriodo },
       { rotulo: "Peça completa", valor: completasLista.length, cor: "bg-foreground/75", lista: completasLista },
-      { rotulo: "Revisadas", valor: revisadasNoPeriodo.length, cor: "bg-primary", lista: revisadasNoPeriodo },
+      { rotulo: "Revisadas", valor: revisadasTotalNoPeriodo.length, cor: "bg-primary", lista: revisadasTotalNoPeriodo },
+      { rotulo: "Protocoladas", valor: noPeriodo.filter((c) => c.protocolada).length, cor: "bg-primary/60", lista: noPeriodo.filter((c) => c.protocolada) },
     ],
     comPendencias: pendentesLista.length,
     atencao: naFila.slice(0, 5).map((f) => ({

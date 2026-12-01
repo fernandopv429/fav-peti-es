@@ -81,7 +81,19 @@ export default function Home() {
     {
       rotulo: "Revisadas", valor: ind.revisadas, spark: ind.serie.map((s) => s.revisadas), cor: "#141414",
       abrir: () => ver("Revisadas", ind.listas.revisadas),
-      selo: <span>{ind.taxaRevisao}% das recebidas</span>,
+      selo: <span>{ind.taxaRevisao}% das recebidas já revisadas</span>,
+    },
+    // Iniciais marcadas como protocoladas no período (01/12/2026).
+    {
+      rotulo: "Protocoladas", valor: ind.protocoladas, spark: ind.serie.map((s) => s.protocoladas), cor: "#141414",
+      abrir: () => ver("Protocoladas", ind.listas.protocoladas, `${rotuloPeriodo} · pela data da marcação`),
+      selo: (
+        <>
+          <span className={`px-1.5 py-px rounded-full font-semibold ${ind.variacaoProtocoladas >= 0 ? "bg-success/10 text-success" : "bg-secondary text-muted-foreground"}`}>
+            {ind.variacaoProtocoladas >= 0 ? "▲" : "▼"} {Math.abs(ind.variacaoProtocoladas)}
+          </span>{" "}vs. período anterior
+        </>
+      ),
     },
     {
       rotulo: "Valor das causas", valor: brlCompacto(ind.valorTotal), spark: ind.serie.map((s) => s.valor), cor: "#141414",
@@ -144,7 +156,7 @@ export default function Home() {
 
       <div className="max-w-6xl mx-auto px-4 lg:px-8 pb-10">
         {/* Números com tendência */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 -mt-10">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 -mt-10">
           {kpis.map((k) => (
             <button
               key={k.rotulo}
