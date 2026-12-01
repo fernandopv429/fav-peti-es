@@ -252,7 +252,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
   const atalhoUsado = useRef(false);
   useEffect(() => {
     if (atalhoUsado.current || !cadastroCarregado) return;
-    if (filaInicial === 'pendentes' || filaInicial === 'confirmadas') {
+    if (filaInicial === 'pendentes' || filaInicial === 'confirmadas' || filaInicial === 'protocoladas') {
       atalhoUsado.current = true;
       setFilaModo(filaInicial);
       setFilaOpen(true);
