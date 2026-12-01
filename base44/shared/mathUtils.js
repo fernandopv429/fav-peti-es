@@ -2,6 +2,7 @@
 // Fonte única de verdade mantida em sincronia com src/lib/trabalhista/mathUtils.js.
 
 import { regrasVigilanciaSP, categoriaCct } from './consultas.js';
+import { parcelaSeguroDesemprego, parcelasSeguroDesemprego, anterioresSeguro, SEGURO_DESEMPREGO_2026 } from './vinculo.js';
 
 export const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 
