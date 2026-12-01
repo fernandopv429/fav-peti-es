@@ -47,6 +47,15 @@ export function modulosEstimativa(d = {}, calculos = []) {
   const docs = new Set();
   const add = (titulo, texto, ds) => { mods.push({ MOD_TITULO: titulo, MOD_TEXTO: texto }); ds.forEach((x) => docs.add(x)); };
 
+  // VÍNCULO (módulo v2, item 15): o argumento comum a todos os pedidos E — a
+  // reclamada não produziu nem conservou documento algum do contrato de
+  // trabalho, porque negou a sua existência (CPC 324, § 1º, II e III).
+  if (d.vinculo) {
+    add('Fundamento comum: a ausência de documentação decorre da própria fraude',
+      'Os pedidos estimados desta petição têm um fundamento comum e específico: a reclamada não produziu nem conservou documento algum do contrato de trabalho, porque negou a sua própria existência. Não há controles de jornada, recibos de salário, fichas financeiras, escalas ou documentação de saúde e segurança do trabalho. A impossibilidade de liquidação prévia não é alegação retórica: é consequência direta da fraude que se denuncia, o que enquadra a hipótese no artigo 324, § 1º, incisos II e III, do CPC.' +
+        (d.vinculo_superveniente ? ' Quanto às diferenças de FGTS e da indenização de 40% do contrato único, dependem ainda do extrato da conta vinculada e do termo de rescisão do período registrado.' : ''),
+      []);
+  }
   // Horas extras: sempre (a prorrogação de 30 min antes e depois entra em toda peça).
   {
     add(
@@ -115,7 +124,18 @@ export function modulosEstimativa(d = {}, calculos = []) {
       []);
   }
   if (d.doenca_ocupacional || d.acidente_trabalho) docs.add(DOC_SAUDE);
-  const ordem = [DOC_PONTO, DOC_ESCALA, DOC_HOLERITE, DOC_COMPENSACAO, DOC_TRANSF, DOC_CCT, DOC_SST, DOC_SAUDE];
+  // Vínculo: lista do módulo (item 16), antes dos documentos de jornada.
+  const docsVinculo = d.vinculo ? [
+    ...(d.vinculo_pj_mei ? ['contrato de prestação de serviços e seus aditivos', 'notas fiscais emitidas em todo o período'] : []),
+    `comprovantes de pagamento e extratos bancários das transferências ao reclamante${d.vinculo_pj_mei ? ' e à pessoa jurídica' : ''}`,
+    ...(d.vinculo_pj_mei ? ['contrato social e alterações'] : []),
+    'registros de acesso às dependências e aos sistemas da reclamada',
+    'comunicações internas, e-mails e mensagens trocadas com o reclamante',
+    'organogramas e relação de empregados que exerciam a mesma função',
+    ...(d.vinculo_superveniente ? ['prontuário, recibos e termo de rescisão do período registrado'] : []),
+  ] : [];
+  const ordem = [...docsVinculo, DOC_PONTO, DOC_ESCALA, DOC_HOLERITE, DOC_COMPENSACAO, DOC_TRANSF, DOC_CCT, DOC_SST, DOC_SAUDE];
+  docsVinculo.forEach((x) => docs.add(x));
   const lista = ordem.filter((x) => docs.has(x));
   return { modulos: mods, documentos: lista.length ? lista.join('; ') : [DOC_PONTO, DOC_HOLERITE].join('; ') };
 }
