@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Loader2, FileText, FileDown, Library, RefreshCw, CheckCircle2, ScrollText, AlertTriangle, Inbox, Wand2, BadgeCheck, Check, Hourglass,
+  Loader2, FileText, FileDown, Library, RefreshCw, CheckCircle2, ScrollText, AlertTriangle, Inbox, Wand2, BadgeCheck, Check, Hourglass, Send,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import SessionLogsModal from '@/features/entrevista/components/SessionLogsModal';
@@ -74,6 +74,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
   const [filaModo, setFilaModo] = useState('pendentes');
   const [filaCount, setFilaCount] = useState(0);
   const [confirmadasCount, setConfirmadasCount] = useState(0);
+  const [protocoladasCount, setProtocoladasCount] = useState(0);
   const [aguardandoCount, setAguardandoCount] = useState(0);
 
   // Documento vivo — preview do template .docx preenchido
@@ -119,9 +120,12 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
     base44.entities.CasoTrabalhista.list('-created_date', 1000)
       .then((l) => {
         const webhooks = (l || []).filter((c) => c.analise_json?.origem === 'webhook');
-        setFilaCount(webhooks.filter((c) => c.status !== 'pronto' && c.status !== 'aguardando_dados').length);
-        setConfirmadasCount(webhooks.filter((c) => c.status === 'pronto').length);
-        setAguardandoCount(webhooks.filter((c) => c.status === 'aguardando_dados').length);
+        // Protocoladas (01/12/2026) saem das demais contagens e têm a sua.
+        const ativos = webhooks.filter((c) => !c.protocolada);
+        setFilaCount(ativos.filter((c) => c.status !== 'pronto' && c.status !== 'aguardando_dados').length);
+        setConfirmadasCount(ativos.filter((c) => c.status === 'pronto').length);
+        setAguardandoCount(ativos.filter((c) => c.status === 'aguardando_dados').length);
+        setProtocoladasCount(webhooks.filter((c) => c.protocolada).length);
       })
       .catch(() => {});
   };
@@ -434,6 +438,15 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
             <BadgeCheck className="w-3.5 h-3.5 text-success" /> <span className="hidden sm:inline">Revisadas</span>
             {confirmadasCount > 0 && <span className="text-muted-foreground">{confirmadasCount}</span>}
           </button>
+          {/* Iniciais já protocoladas (marcação interna, 01/12/2026) */}
+          <button
+            onClick={() => { setFilaModo('protocoladas'); setFilaOpen(true); }}
+            className={btnNeutro}
+            title="Iniciais marcadas como protocoladas"
+          >
+            <Send className="w-3.5 h-3.5 text-primary-ink" /> <span className="hidden sm:inline">Protocoladas</span>
+            {protocoladasCount > 0 && <span className="text-muted-foreground">{protocoladasCount}</span>}
+          </button>
           <button
             onClick={() => setLogsOpen(true)}
             className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
@@ -575,7 +588,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
           onFechar={() => { setTrechoSelecionado(''); setTopicoEscolhido(null); }}
         />
       )}
-      <FilaWebhooks open={filaOpen} onOpenChange={setFilaOpen} onSelecionar={abrirCasoPronto} modo={filaModo} />
+      <FilaWebhooks open={filaOpen} onOpenChange={setFilaOpen} onSelecionar={abrirCasoPronto} modo={filaModo} onAlterado={atualizarFilaCount} />
       <SessionLogsModal open={logsOpen} onOpenChange={setLogsOpen} messages={[...messages, ...consoleLogs]} />
     </div>
   );
