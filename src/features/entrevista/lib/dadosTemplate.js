@@ -1103,7 +1103,9 @@ export function montarDadosTemplate({ caso = {}, calculos = [], attrs = {}, dado
       itensMulta.push('Não remunera corretamente as horas extraordinárias, com o adicional convencional previsto na CCT;');
     }
     if (dados.folgas_trabalhadas) {
-      itensMulta.push('Não remunera corretamente as horas extras de 100% relativas às folgas e feriados trabalhados;');
+      // Módulo de folgas: proibido "não remunera corretamente" (na variante A
+      // nada foi pago) — a redação neutra vale para todas as variantes.
+      itensMulta.push('Não remunera em dobro as folgas e feriados trabalhados;');
     }
     if (dados.periculosidade) {
       itensMulta.push('Não integra o adicional de periculosidade em suas horas extras;');
