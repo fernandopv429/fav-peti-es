@@ -767,23 +767,36 @@ export function calcularVerbasCaso(caso = {}, dadosCct = null) {
   //     cinco verbas usavam 7,25% — incoerência interna na mesma peça. Sobre o
   //     principal, faltavam aviso prévio, 13º, férias + 1/3 e FGTS + 40%: pelo
   //     art. 840, §1º da CLT, reflexo não pedido é dinheiro fora da mesa.
+  //
+  // (c) MÓDULO DE FOLGAS TRABALHADAS (01/12/2026). O valor RECEBIDO pela folga
+  //     é abatimento a apurar em liquidação, nunca o valor do pedido (antes,
+  //     val_ft "plausível" virava o pedido). Variante B (pago simples na folha):
+  //     só a diferença do adicional, fator 1; demais variantes: o dia em dobro,
+  //     fator 2. Divisor 220 (180 só com OK do advogado — vai no aviso).
   const folgasTotais = folgasMes && meses ? round2(folgasMes * meses) : null;
-  const porFolgaHoras = horaNormal
-    ? round2(PARAMS_HORAS.horas_jornada_dia * horaNormal * 2)
-    : null;
+  const fatorFt = caso.ft_variante === 'B' ? 1 : 2;
+  const horasFolga = PARAMS_HORAS.horas_jornada_dia;
+  const porFolga = horaNormal ? round2(horasFolga * horaNormal * fatorFt) : null;
   const porFolgaInformado = Number(caso.val_ft) || null;
-  const informadoPlausivel = porFolgaInformado && porFolgaHoras
-    ? porFolgaInformado <= porFolgaHoras * 1.5
-    : !!porFolgaInformado;
-  const porFolga = informadoPlausivel ? porFolgaInformado : porFolgaHoras;
   if (porFolga && folgasTotais) {
-    const memoria = informadoPlausivel
-      ? `${formatBRL(porFolga)}/folga (informado) × ${folgasMes}/mês × ${meses} meses`
-      : `${PARAMS_HORAS.horas_jornada_dia}h × hora normal ${formatBRL(horaNormal)} × 2 (100%) = ${formatBRL(porFolga)}/folga × ${folgasTotais} folgas`
-        + (porFolgaInformado ? ` — valor informado de ${formatBRL(porFolgaInformado)}/folga DESCARTADO por implausibilidade` : '');
+    const clFt = buscarClausulaCct(dadosCct, /folga[^.]{0,160}100\s*%|100\s*%[^.]{0,160}folga/i);
+    const memoria = fatorFt === 1
+      ? `${horasFolga}h × hora normal ${formatBRL(horaNormal)} × adicional de 100% (hora simples paga na folha) = ${formatBRL(porFolga)}/folga × ${folgasTotais} folgas (${folgasMes}/mês × ${meses} meses), divisor 220`
+      : `${horasFolga}h × hora em dobro ${formatBRL(round2(horaNormal * 2))} (hora normal ${formatBRL(horaNormal)} × 2) = ${formatBRL(porFolga)}/folga × ${folgasTotais} folgas (${folgasMes}/mês × ${meses} meses), divisor 220`;
     addComReflexos('Folgas trabalhadas (100%)', memoria, porFolga * folgasTotais);
-  } else if (porFolgaInformado) {
-    addComReflexos('Folgas trabalhadas (100%)', 'valor informado', porFolgaInformado);
+    const it = itens.find((x) => x.item === 'Folgas trabalhadas (100%)');
+    if (it) {
+      Object.assign(it, {
+        ft: {
+          horaNormal, horaDobro: round2(horaNormal * 2), porFolga, horas: horasFolga, fator: fatorFt,
+          total: folgasTotais, mes: folgasMes, meses, clausula: clFt?.clausula || null,
+          // Diferença do divisor 180 (escala 12x36) — só informativa, para o advogado.
+          valor180: salario ? round2(horasFolga * round2(salario / 180) * fatorFt * folgasTotais) : null,
+        },
+      });
+    }
+  } else if (porFolgaInformado && !horaNormal) {
+    addComReflexos('Folgas trabalhadas (100%)', 'valor informado (sem salário para a conta por horas)', porFolgaInformado);
   }
 
   if (temAcumulo && salario && meses) {
