@@ -575,10 +575,6 @@ export function calcularVerbasCaso(caso = {}, dadosCct = null) {
     const q = new Date(); q.setFullYear(q.getFullYear() - 5);
     return ini < q ? q : ini;
   })();
-  if (vinculo) {
-    caso.tem_ferias_vencidas = true;
-    caso.ferias_vencidas_qtd = 99;
-  }
   if (saldo) itens.push({ item: 'Saldo de salário', memoria: `${saldo.dias} dia(s) do mês da rescisão (base 30)`, valor: saldo.valor });
 
   const ap = avisoPrevio(salario, anos, { acordo: isAcordo });
@@ -602,8 +598,8 @@ export function calcularVerbasCaso(caso = {}, dadosCct = null) {
   // concessivo (12 meses após o aquisitivo) terminou antes da saída (CLT,
   // art. 137). Não existia: a Thais tinha 2024/2025 vencidas e a peça omitia.
   let valorFeriasVencidas = 0;
-  if (caso.tem_ferias_vencidas && salario) {
-    const qtdInf = Math.max(1, Math.round(Number(caso.ferias_vencidas_qtd) || 1));
+  if ((caso.tem_ferias_vencidas || vinculo) && salario) {
+    const qtdInf = vinculo ? 99 : Math.max(1, Math.round(Number(caso.ferias_vencidas_qtd) || 1));
     const adm = parseData(caso.data_admissao);
     const saida = parseData(caso.data_rescisao);
     const periodos = [];
@@ -627,7 +623,7 @@ export function calcularVerbasCaso(caso = {}, dadosCct = null) {
     const lista = periodos.length ? periodos : (vinculo ? [] : Array.from({ length: qtdInf }, () => ({ rotulo: '', dobro: false })));
     valorFeriasVencidas = round2(lista.reduce((s, p) => s + salario * (4 / 3) * (p.dobro ? 2 : 1), 0));
     const desc = lista.map((p) => `${p.rotulo || 'período'}${p.dobro ? ' (em dobro, art. 137 da CLT)' : ''}`).join(', ');
-    itens.push({
+    if (lista.length) itens.push({
       item: 'Férias vencidas + 1/3',
       memoria: `${lista.length} período(s): ${desc} — salário ${formatBRL(salario)} + 1/3`,
       valor: valorFeriasVencidas,
