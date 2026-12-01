@@ -65,8 +65,8 @@ export function mapearVinculo(d = {}, caso = {}) {
     if (contrato && (!alegada || contrato > alegada)) {
       if (vazio(v.vinc_prova_inicio) || !alegada) {
         vin.admissao_alegada = caso.data_admissao || null;
+        if (alegada) notas.push(`Admissão fixada em ${v.vinc_inicio_contrato} (início do contrato escrito): o cliente alegou ${vin.admissao_alegada} sem prova de trabalho anterior. Se houver prova, corrija a data.`);
         caso.data_admissao = dataIso(v.vinc_inicio_contrato);
-        if (alegada) notas.push(`Admissão fixada em ${v.vinc_inicio_contrato} (início do contrato escrito): o cliente alegou ${caso.data_admissao_original || vin.admissao_alegada} sem prova de trabalho anterior. Se houver prova, corrija a data.`);
       } else {
         notas.push(`Admissão alegada anterior ao contrato escrito (${v.vinc_inicio_contrato}), com a prova: "${v.vinc_prova_inicio}". Confira: sem prova robusta o juiz tende a adotar a data do contrato.`);
       }
