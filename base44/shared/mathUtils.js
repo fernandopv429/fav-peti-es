@@ -688,6 +688,25 @@ export function calcularVerbasCaso(caso = {}, dadosCct = null) {
     });
   }
 
+  // VÍNCULO — seguro-desemprego (indenização substitutiva, Súmula 389, II,
+  // do TST) e ressarcimento do custo da PJ/MEI imposta (dano material).
+  if (vinculo && salario && meses != null && !isAcordo) {
+    const meses36 = Math.min(36, meses);
+    const nParcelas = parcelasSeguroDesemprego(meses36, anterioresSeguro(vinculo.vinc_seguro_anteriores));
+    const parcela = parcelaSeguroDesemprego(salario);
+    if (nParcelas && parcela) {
+      itens.push({
+        item: 'Seguro-desemprego (indenização substitutiva)',
+        memoria: `${nParcelas} parcelas × ${formatBRL(parcela)} (${meses36} meses nos últimos 36; tabela MTE vigente desde ${SEGURO_DESEMPREGO_2026.vigencia})`,
+        valor: round2(nParcelas * parcela),
+        resumo: `${nParcelas} parcelas de ${formatBRL(parcela)}`,
+      });
+    }
+  }
+  if (vinculo && (vinculo.tipo === 'pj' || vinculo.tipo === 'mei' || vinculo.tipo === 'superveniente') && vinculo.custo_pj_valor) {
+    itens.push({ item: 'Despesas com a pessoa jurídica (dano material)', memoria: 'valor informado na entrevista (contador, DAS, taxas)', valor: round2(vinculo.custo_pj_valor) });
+  }
+
   // O capítulo DO DANO MORAL é incondicional no modelo (narrativa sempre
   // preenchida), então o valor também precisa sair sempre — senão o rol fica
   // com {{VALOR_DANO_MORAL_10X}} pendente.
