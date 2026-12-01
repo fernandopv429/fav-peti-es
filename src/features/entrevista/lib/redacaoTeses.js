@@ -10,6 +10,7 @@ import { removerTravessoes } from '../../../../base44/shared/texto.js';
 import { finalizarItensMulta } from '../../../../base44/shared/multasPadrao.js';
 import { regrasVigilanciaSP, avisoUfParaIA } from '../../../../base44/shared/consultas.js';
 import { instrucaoDanoMoral, tesesFatoDanoMoral } from '../../../../base44/shared/danoMoral.js';
+import { instrucaoVinculo } from '../../../../base44/shared/vinculo.js';
 
 // ============================================================
 // REDAÇÃO POR IA — ANÁLISE ÚNICA (um único LLM para todos os capítulos)
@@ -398,7 +399,7 @@ export async function redigirTesesIA({ caso, calculos, dadosCct, dados, referenc
       modelos: modelos && modelos.length ? modelos : referencias,
       attrs: attrs || attrsDoCaso(c, d),
       // Dano moral virou lista (v49): o exemplo antigo em prosa atrapalharia.
-      campos: ativos.map((e) => e.campo).filter((cp) => cp !== 'BLOCO_DANO_MORAL'),
+      campos: ativos.map((e) => e.campo).filter((cp) => cp !== 'BLOCO_DANO_MORAL' && cp !== 'BLOCO_VINCULO'),
     });
   } catch {
     referenciasTexto = '';

@@ -14,6 +14,7 @@ import { removerTravessoes } from './texto.js';
 import { regrasVigilanciaSP, avisoUfParaIA, categoriaCct } from './consultas.js';
 import { tipoInfortunio } from './infortunio.js';
 import { instrucaoDanoMoral, tesesFatoDanoMoral } from './danoMoral.js';
+import { instrucaoVinculo } from './vinculo.js';
 
 // Remove valores em R$ dos capítulos (o dinheiro é determinístico e só figura
 // no rol de pedidos). PRESERVA as quebras de parágrafo: o colapso anterior de
