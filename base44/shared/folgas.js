@@ -58,9 +58,10 @@ export function dadosFolgas(caso = {}, item = null, d = {}) {
   const out = {
     ft_variante_b: v === 'B',
     ft_variante_c: v === 'C',
-    // Fundamento central (art. 4º e 457): trabalho sem contraprestação. Não
-    // cabe na variante B, em que a hora simples foi paga pela folha.
-    ft_sem_contraprestacao: v !== 'B',
+    // Fundamento central (art. 4º e 457): trabalho sem contraprestação alguma.
+    // Só na variante A: na B a hora simples foi paga; na C houve pagamento por
+    // fora; sem a resposta (N) não se pode afirmar que nada foi pago.
+    ft_sem_contraprestacao: v === 'A',
     ft_domingo_feriado: !!(caso.ft_domingos || (caso.ft_feriados && !caso.ft_feriado_compensado)),
     // Súmula 444: só feriado, só 12x36, e sempre junto da CCT e do fundamento
     // do dia excedente (item 31 do módulo).
@@ -104,8 +105,15 @@ export function dadosFolgas(caso = {}, item = null, d = {}) {
     + (v === 'C' ? ' Os valores entregues à margem da folha serão deduzidos do principal das folgas e constituem, ao mesmo tempo, a base da integração postulada no tópico próprio, sem duplicidade.' : '');
   // Descaracterização: dias trabalhados no mês (15 plantões + média de folgas).
   const mediaNum = ft?.mes || Number(String(caso.ft_qtd_media || '').replace(',', '.')) || 0;
-  out.FT_DIAS_MES = mediaNum ? qtd(Math.round((15 + mediaNum) * 10) / 10) : '';
+  out.FT_DIAS_MES = mediaNum ? `${qtd(Math.round((15 + mediaNum) * 10) / 10)} dias mensais` : 'mais de 15 dias mensais';
   return out;
+}
+
+/** Fecho do tópico 4x2: só menciona folga quando a ficha confirma folgas. */
+export function fraseInvalida4x2(d = {}) {
+  return d.folgas_trabalhadas
+    ? 'a prestação habitual de horas extras e o labor nos dias destinados à folga invalidam integralmente a compensação'
+    : 'a prestação habitual de horas extras invalida integralmente a compensação';
 }
 
 /** Alertas ao advogado (seções 9 e 10 do módulo). */
