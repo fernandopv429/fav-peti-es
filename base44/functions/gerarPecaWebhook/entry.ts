@@ -9,6 +9,7 @@ import { computeFlags, redigirTesesIA, problemasNosBlocos } from '../../shared/r
 import { avaliarInfortunio } from '../../shared/infortunio.js';
 import { avisosVinculo } from '../../shared/vinculo.js';
 import { avisosFolgas } from '../../shared/folgas.js';
+import { publicarNoOrquestrador } from '../../shared/orquestrador.js';
 
 // ============================================================
 // Geração automática de petição a partir de um WebhookEvento
@@ -24,6 +25,13 @@ export default async function(req) {
   // sempre e nem o reprocessamento manual passaria.
   let clienteRef = null;
   let eventoIdRef = null;
+  // Painel de agentes (FAV Orchestrator): cada rodada vira um registro lá.
+  const inicioRodada = new Date().toISOString();
+  let nomeCasoRef = '';
+  const espelhar = (status, resumo, erro = null) => publicarNoOrquestrador({
+    token: String(secrets.get('ORQUESTRADOR_TOKEN') || '').trim(),
+    inicio: inicioRodada, status, resumo, erro,
+  }).catch(() => null);
   try {
     const base44 = createClientFromRequest(req);
     clienteRef = base44;
@@ -140,6 +148,7 @@ export default async function(req) {
         erro_mensagem: `Aguardando dados do Fav Sales: ${pendenciasDados.join(', ')}`,
         processado_em: agora,
       }).catch(() => {});
+      await espelhar('parcial', `${caso.recl_nome || 'Entrevista'}: peça não gerada — faltam dados do Fav Sales (${pendenciasDados.join(', ')}).`);
       return Response.json({ ok: true, aguardando_dados: true, caso_id: casoAguardandoId, pendencias: pendenciasDados });
     }
 
@@ -168,6 +177,7 @@ export default async function(req) {
       await base44.asServiceRole.entities.WebhookEvento.update(evento_id, {
         status: 'erro', erro_mensagem: msg, processado_em: new Date().toISOString(),
       });
+      await espelhar('erro', `${caso.recl_nome || 'Entrevista'}: peça não gerada.`, msg);
       return Response.json({ error: msg }, { status: 422 });
     }
     const templateId = petitionTemplate.id;
@@ -694,6 +704,11 @@ export default async function(req) {
       erro_mensagem: avisos.length ? avisos.join(' | ') : undefined,
     });
 
+    await espelhar(
+      redacaoErro ? 'parcial' : 'sucesso',
+      `${caso.recl_nome || 'Caso'}: inicial ${casoExistente ? 'refeita' : 'gerada'} — ${(calculos || []).filter((c) => c.valor != null).length} verbas calculadas, ${avisos.length} aviso(s) ao advogado.`,
+      redacaoErro ? `Redação por IA: ${redacaoErro}` : null,
+    );
     return Response.json({
       ok: true,
       caso_id: casoId,
@@ -716,6 +731,7 @@ export default async function(req) {
         processado_em: new Date().toISOString(),
       }).catch(() => {});
     }
+    await espelhar('erro', `${nomeCasoRef || 'Entrevista'}: falha na geração da inicial.`, error?.message || String(error));
     return Response.json({ error: error.message || 'erro interno' }, { status: 500 });
   }
 }
