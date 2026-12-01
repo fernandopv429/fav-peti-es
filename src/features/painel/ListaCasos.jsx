@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { valorCausaEstimado, brlCompacto, lerData, nomeCurto } from "@/features/painel/indicadores";
 
 function situacao(c) {
-  if (c.protocolada) return { rotulo: "Protocolada", cls: "bg-primary/15 text-primary-ink", dot: "bg-primary-ink" };
+  if (c.protocolada) return { rotulo: "Protocolada", cls: "bg-primary/15 text-primary-ink", dot: "bg-foreground" };
   if (c.status === "pronto") return { rotulo: "Revisada", cls: "bg-success/10 text-success", dot: "bg-success" };
   if (c.status === "em_analise") return { rotulo: "Gerando", cls: "bg-secondary text-muted-foreground", dot: "bg-muted-foreground animate-pulse" };
   return { rotulo: "Nova", cls: "bg-primary/15 text-primary-ink", dot: "bg-primary" };
