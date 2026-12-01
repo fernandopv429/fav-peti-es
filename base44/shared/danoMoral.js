@@ -62,6 +62,15 @@ function itensFixosInicio(d, caso, { jornada, escala } = {}) {
 
 function itensFixosFim(d, caso) {
   const out = [];
+  // VÍNCULO (módulo v2, 01/12/2026): item fixo + o prejuízo concreto que o
+  // cliente relatou (IA, só com fato da entrevista — reforça o dano moral,
+  // que não se presume só pela falta de registro).
+  if (d.vinculo) {
+    const quando = d.vinculo_parcial ? 'durante parte do contrato' : 'durante todo o contrato';
+    out.push(`Foi ${g(caso, 'mantido', 'mantida')} à margem do registro em CTPS ${quando}, ${g(caso, 'privado', 'privada')} dos depósitos do FGTS, da cobertura previdenciária e do acesso ao seguro-desemprego`);
+    const concreto = limpar(String(d.VINC_DANO_CONCRETO || '')).replace(/[.;]\s*$/, '');
+    if (concreto.length >= 20) out.push(concreto[0].toUpperCase() + concreto.slice(1));
+  }
   if (d.periculosidade) out.push('Não teve o adicional de periculosidade integrado ao cálculo das horas extras');
   if (d.vale_transporte || d.auxilio_alimentacao) out.push(`Não recebeu ${[d.vale_transporte && 'vale-transporte', d.auxilio_alimentacao && 'auxílio-alimentação'].filter(Boolean).join(' e ')} nos dias de folga trabalhados`);
   if (d.assiduidade) out.push('Não recebeu integralmente a bonificação de assiduidade prometida');
