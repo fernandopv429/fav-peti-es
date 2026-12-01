@@ -8,6 +8,7 @@ import { extrairDeterministico } from './extracaoDeterministica';
 import { calcularVerbasCaso, salarioMinimoEm } from './mathUtils';
 import { montarDadosTemplate, aplicarDanoMoral } from './dadosTemplate';
 import { avisosAdi6002 } from '../../../../base44/shared/adi6002.js';
+import { avisosVinculo } from '../../../../base44/shared/vinculo.js';
 import { redigirTesesIA } from './redacaoTeses';
 import { listarModelosAtivos, rankearModelos } from './matching';
 import { gerarFaltantesTexto } from './guiaCampos';
@@ -340,6 +341,14 @@ export async function gerarDadosPeca({ texto, fileUrls, attrs, onTool, redigirIA
   } catch (e) {
     console.error(e);
   }
+  // VÍNCULO (módulo v2, 01/12/2026): checklist e alertas permanentes.
+  if (caso.vinculo) {
+    try {
+      avisosVinculo(caso, { calculos }).forEach((a) => notify(`⚖ ${a}`));
+    } catch (e) {
+      console.error(e);
+    }
+  }
   if (caso.data_admissao && caso.data_rescisao) {
     notify(`Contrato: ${caso.data_admissao} a ${caso.data_rescisao} (${Math.round((new Date(caso.data_rescisao) - new Date(caso.data_admissao)) / 86400000 / 30.44)} meses) — função: ${caso.funcao || 'não informada'}.`);
   }
@@ -387,7 +396,9 @@ export async function gerarDadosPeca({ texto, fileUrls, attrs, onTool, redigirIA
       // Remonta com os blocos: o valor das multas no rol depende da lista de
       // infrações que a IA escreveu (pedidos_multas), não da lista padrão.
       if ((Array.isArray(blocos?.pedidos_multas) && blocos.pedidos_multas.length)
-        || (Array.isArray(blocos?.faltas_rescisao) && blocos.faltas_rescisao.length)) {
+        || (Array.isArray(blocos?.faltas_rescisao) && blocos.faltas_rescisao.length)
+        // Vínculo: os parágrafos de fato e o dano concreto saem do bloco da IA.
+        || blocos?.BLOCO_VINCULO) {
         Object.assign(dados, montarDadosTemplate({ caso, calculos, attrs, dadosReceita: dadosReceitaFinal, dadosCep: dadosCepFinal, blocos }));
       }
       {
