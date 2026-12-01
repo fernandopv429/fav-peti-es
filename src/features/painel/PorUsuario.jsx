@@ -63,7 +63,7 @@ export default function PorUsuario({ casos, periodoId, onVer }) {
     const agora = new Date();
     const periodo = PERIODOS.find((p) => p.id === periodoId) || PERIODOS[1];
     const inicio = new Date(agora.getTime() - periodo.dias * DIA);
-    const fila = casos.filter((c) => c.status !== "pronto" && c.status !== "aguardando_dados");
+    const fila = casos.filter((c) => !c.protocolada && c.status !== "pronto" && c.status !== "aguardando_dados");
 
     const porEmail = new Map();
     for (const a of acessos) {
@@ -116,7 +116,7 @@ export default function PorUsuario({ casos, periodoId, onVer }) {
     });
     const totalFeitas = serie.reduce((s, p) => s + p.feitas, 0);
     const ativos = (acessos || []).length || 1;
-    const fila = casos.filter((c) => c.status !== "pronto" && c.status !== "aguardando_dados");
+    const fila = casos.filter((c) => !c.protocolada && c.status !== "pronto" && c.status !== "aguardando_dados");
     const criticas = fila.filter((c) => diasDesde(c, agora) >= DIAS_CRITICO);
     const barras = linhas.filter((l) => !l.semFila || l.feitas.length).map((l) => ({ nome: l.nome.split(" ")[0], email: l.email, feitas: l.feitas.length, paradas: l.paradas.length }));
     return { serie, pessoas, totalFeitas, media: totalFeitas / ativos, ativos, fila, criticas, barras, feitasTodas };
