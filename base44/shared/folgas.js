@@ -43,6 +43,7 @@ export function mapearFolgas(d = {}, caso = {}) {
   return caso;
 }
 
+const EXT = { 8: 'oito', 12: 'doze' };
 const br = (n, casas = 2) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
 const brl = (n) => `R$ ${br(n)}`;
 const qtd = (n) => (Number.isInteger(Number(n)) ? String(n) : br(n));
@@ -89,8 +90,8 @@ export function dadosFolgas(caso = {}, item = null, d = {}) {
   }[v];
   if (ft) {
     out.FT_PAR_CALCULO = v === 'B'
-      ? `O valor devido por folga trabalhada corresponde ao adicional de 100% sobre ${ft.horas} (${ft.horas === 12 ? 'doze' : ft.horas}) horas, já que a hora simples foi paga pela folha, apurada pelo divisor 220. Sendo a hora normal de ${brl(ft.horaNormal)}, cada folga trabalhada alcança ${brl(ft.porFolga)} de diferença, o que, multiplicado pelas ${total} folgas do período, perfaz o valor principal de ${d.VALOR_FT || brl(ft.porFolga * ft.total)}, sem prejuízo da dedução do que vier a ser comprovadamente pago sob o mesmo título.`
-      : `O dia de folga trabalhado é devido em dobro, correspondendo a ${ft.horas} (${ft.horas === 12 ? 'doze' : ft.horas}) horas remuneradas pelo dobro do valor da hora normal, isto é, a hora acrescida do adicional de 100%, apurada pelo divisor 220. Sendo a hora normal de ${brl(ft.horaNormal)} e a hora em dobro de ${brl(ft.horaDobro)}, cada folga trabalhada alcança ${brl(ft.porFolga)}, o que, multiplicado pelas ${total} folgas do período, perfaz o valor principal de ${d.VALOR_FT || brl(ft.porFolga * ft.total)}.`;
+      ? `O valor devido por folga trabalhada corresponde ao adicional de 100% sobre ${ft.horas} (${EXT[ft.horas] || ft.horas}) horas, já que a hora simples foi paga pela folha, apurada pelo divisor 220. Sendo a hora normal de ${brl(ft.horaNormal)}, cada folga trabalhada alcança ${brl(ft.porFolga)} de diferença, o que, multiplicado pelas ${total} folgas do período, perfaz o valor principal de ${d.VALOR_FT || brl(ft.porFolga * ft.total)}, sem prejuízo da dedução do que vier a ser comprovadamente pago sob o mesmo título.`
+      : `O dia de folga trabalhado é devido em dobro, correspondendo a ${ft.horas} (${EXT[ft.horas] || ft.horas}) horas remuneradas pelo dobro do valor da hora normal, isto é, a hora acrescida do adicional de 100%, apurada pelo divisor 220. Sendo a hora normal de ${brl(ft.horaNormal)} e a hora em dobro de ${brl(ft.horaDobro)}, cada folga trabalhada alcança ${brl(ft.porFolga)}, o que, multiplicado pelas ${total} folgas do período, perfaz o valor principal de ${d.VALOR_FT || brl(ft.porFolga * ft.total)}.`;
   } else {
     out.FT_PAR_CALCULO = '[A PREENCHER: conta das folgas trabalhadas — falta salário ou quantidade]';
   }
@@ -100,7 +101,7 @@ export function dadosFolgas(caso = {}, item = null, d = {}) {
   const dsr = d.escala_12x36
     ? ' e, acolhido o pedido de descaracterização da escala 12x36 formulado em tópico próprio, com o consequente afastamento do parágrafo único do artigo 59-A da Consolidação das Leis do Trabalho, também em descansos semanais remunerados'
     : ' e em descansos semanais remunerados';
-  out.FT_PAR_REFLEXOS = `Postula-se, assim, o pagamento ${v === 'B' ? 'da diferença do adicional de 100% devida' : 'integral do valor bruto devido'} por folga trabalhada, com os reflexos em 13º salário, férias acrescidas de um terço,${aviso} Fundo de Garantia do Tempo de Serviço acrescido da multa de 40%${dsr}. A hora excedente das ${ft?.horas || 12} (${(ft?.horas || 12) === 12 ? 'doze' : ft?.horas}) horas em cada folga trabalhada corresponde ao intervalo não fruído, já postulado em tópico próprio, conforme valores discriminados no rol de pedidos.`;
+  out.FT_PAR_REFLEXOS = `Postula-se, assim, o pagamento ${v === 'B' ? 'da diferença do adicional de 100% devida' : 'integral do valor bruto devido'} por folga trabalhada, com os reflexos em 13º salário, férias acrescidas de um terço,${aviso} Fundo de Garantia do Tempo de Serviço acrescido da multa de 40%${dsr}.${(ft?.horas || 12) === 12 ? ' A hora excedente das 12 (doze) horas em cada folga trabalhada corresponde ao intervalo não fruído, já postulado em tópico próprio, conforme valores discriminados no rol de pedidos.' : ''}`;
   out.FT_PAR_464 = 'Consigna-se, por fim, que o pagamento não se presume, competindo à empregadora a prova documental da quitação, mediante recibo assinado pelo empregado, na forma do artigo 464 da Consolidação das Leis do Trabalho, ficando desde já requerida a exibição das escalas de serviço, dos registros de convocação e dos recibos de pagamento de todo o período contratual, e remetida à liquidação de sentença a dedução do que vier a ser comprovadamente pago sob o mesmo título.'
     + (v === 'C' ? ' Os valores entregues à margem da folha serão deduzidos do principal das folgas e constituem, ao mesmo tempo, a base da integração postulada no tópico próprio, sem duplicidade.' : '');
   // Descaracterização: dias trabalhados no mês (15 plantões + média de folgas).
