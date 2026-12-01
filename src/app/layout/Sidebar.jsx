@@ -1,6 +1,6 @@
-import { Inbox, Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
-  Home, Scale, LogOut, FolderOpen, MessagesSquare, Webhook, Users,
+  Home, Scale, LogOut, FolderOpen, MessagesSquare, Webhook, Users, Inbox,
 } from "lucide-react";
 import { useAuth } from "@/app/auth/AuthContext";
 
