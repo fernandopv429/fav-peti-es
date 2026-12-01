@@ -8,6 +8,7 @@ import { extrairCnpjs, extrairCeps, enriquecerCnpjs, enriquecerCeps, enriquecerC
 import { computeFlags, redigirTesesIA, problemasNosBlocos } from '../../shared/redacao.js';
 import { avaliarInfortunio } from '../../shared/infortunio.js';
 import { avisosVinculo } from '../../shared/vinculo.js';
+import { avisosFolgas } from '../../shared/folgas.js';
 
 // ============================================================
 // Geração automática de petição a partir de um WebhookEvento
@@ -590,6 +591,12 @@ export default async function(req) {
       avisos.push(...avisosAdi6002({ calculos, rito, pedidosSemValor }));
     } catch (e) {
       avisos.push(`ADI 6.002: falha ao montar a tabela de pedidos (${e?.message || e}).`);
+    }
+    // FOLGAS TRABALHADAS (módulo v1, 01/12/2026): variante, divisor, CCT, Súmula 444, bis in idem.
+    try {
+      avisos.push(...avisosFolgas(caso, calculos || [], { escala12x36: /12\s*x\s*36/i.test(String(caso.escala || '')) }));
+    } catch (e) {
+      avisos.push(`Folgas trabalhadas: falha ao montar os avisos (${e?.message || e}).`);
     }
     // VÍNCULO (módulo v2, 01/12/2026): checklist e alertas permanentes.
     if (caso.vinculo) {
