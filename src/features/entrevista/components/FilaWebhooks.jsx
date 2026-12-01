@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Inbox, Loader2, Search, BadgeCheck, Hourglass } from 'lucide-react';
+import { Inbox, Loader2, Search, BadgeCheck, Hourglass, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { base44 } from '@/api/base44Client';
 import CasoWebhookItem from '@/features/entrevista/components/CasoWebhookItem';
@@ -10,11 +10,14 @@ import PreencherDadosCaso from '@/features/entrevista/components/PreencherDadosC
 // CasoTrabalhista com analise_json.origem === 'webhook':
 // - 'em_analise' = geração em andamento (spinner)
 // - 'gerado' = pronta para revisar (abre no painel)
-export default function FilaWebhooks({ open, onOpenChange, onSelecionar, modo = 'pendentes' }) {
+export default function FilaWebhooks({ open, onOpenChange, onSelecionar, modo = 'pendentes', onAlterado }) {
   const confirmadasView = modo === 'confirmadas';
   // "Aguardando dados" (fase 1, 19/11/2026): entrevista chegou sem salário,
   // datas ou escala — a peça não foi gerada; o comercial completa no Fav Sales.
   const aguardandoView = modo === 'aguardando';
+  // Iniciais já protocoladas (marcação interna, 01/12/2026): saem da Fila e das
+  // Revisadas e ficam numa lista própria.
+  const protocoladasView = modo === 'protocoladas';
   const [casos, setCasos] = useState([]);
   const [loading, setLoading] = useState(false);
   const [busca, setBusca] = useState('');
@@ -35,6 +38,8 @@ export default function FilaWebhooks({ open, onOpenChange, onSelecionar, modo = 
 
   // Cada ícone abre uma lista: a fila de revisão ou as já confirmadas.
   const lista = casosFiltrados.filter((c) => {
+    if (protocoladasView) return !!c.protocolada;
+    if (c.protocolada) return false;
     if (aguardandoView) return c.status === 'aguardando_dados';
     if (confirmadasView) return c.status === 'pronto';
     return c.status !== 'pronto' && c.status !== 'aguardando_dados';
@@ -82,7 +87,9 @@ export default function FilaWebhooks({ open, onOpenChange, onSelecionar, modo = 
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            {aguardandoView ? (
+            {protocoladasView ? (
+              <><Send className="h-5 w-5 text-primary-ink" /> Iniciais protocoladas</>
+            ) : aguardandoView ? (
               <><Hourglass className="h-5 w-5 text-destructive" /> Aguardando dados do Fav Sales</>
             ) : confirmadasView ? (
               <><BadgeCheck className="h-5 w-5 text-success" /> Petições confirmadas</>
@@ -110,7 +117,9 @@ export default function FilaWebhooks({ open, onOpenChange, onSelecionar, modo = 
           <p className="text-center text-sm text-muted-foreground py-8">
             {termo
               ? 'Nenhuma petição encontrada para esta busca.'
-              : aguardandoView
+              : protocoladasView
+                ? 'Nenhuma inicial marcada como protocolada.'
+                : aguardandoView
                 ? 'Nenhum caso parado por falta de dados.'
                 : confirmadasView
                   ? 'Nenhuma petição com revisão confirmada ainda.'
@@ -159,7 +168,7 @@ export default function FilaWebhooks({ open, onOpenChange, onSelecionar, modo = 
           </div>
         ) : (
           <div className="space-y-2">
-            {lista.map((c) => <CasoWebhookItem key={c.id} caso={c} onSelecionar={onSelecionar} onEditar={setPreenchendo} />)}
+            {lista.map((c) => <CasoWebhookItem key={c.id} caso={c} onSelecionar={onSelecionar} onEditar={setPreenchendo} onAlterado={() => { carregar(); onAlterado?.(); }} />)}
           </div>
         )}
       </DialogContent>
