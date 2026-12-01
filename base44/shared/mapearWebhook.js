@@ -1,6 +1,7 @@
 import { presumirRescisaoNaElaboracao, aplicarIntervaloPadrao } from './mathUtils.js';
 import { enderecoUltimaTomadora } from './localPrestacao.js';
 import { mapearVinculo } from './vinculo.js';
+import { mapearFolgas } from './folgas.js';
 // Mapeamento determinístico do payload do webhook → objeto `caso`.
 // Fonte unica do contrato do webhook (a copia do frontend foi removida por ser morta).
 
@@ -393,9 +394,15 @@ export function mapearCasoDeWebhook(data) {
     if (ftTxt) caso.ft_qtd_texto = ftTxt;
     caso.val_ft = parseRange(pick(d, 'VAL_FT', 'val_ft'));
   }
+  // "Folgas trabalhadas: Não" na ficha prevalece: proibido afirmar folga
+  // (caso Thais Dutra Rosa — módulo de folgas, item 5).
+  if (d.folgas_trabalhadas === false && !parseRange(pick(d, 'FT_QTD_MEDIA', 'ft_quantidade'))) caso.tem_ft = false;
+  // Variante (A/B/C/D) e fatos de feriado/domingo do módulo de folgas.
+  mapearFolgas(d, caso);
   if (d.ft_pagamento && /pix|dinheiro|por\s*fora|esp[ée]cie/i.test(d.ft_pagamento)) {
     caso.tem_integracao_por_fora = true;
   }
+  if (caso.ft_variante === 'C') caso.tem_integracao_por_fora = true;
   // O valor pago "por fora" É o valor da FT quitada em PIX/dinheiro — é assim
   // que a especialista redige ("gira em torno de R$ 130,00"). Sem esta linha o
   // token VALOR_POR_FORA ficava vazio e as TRÊS peças saíram com
