@@ -64,7 +64,7 @@ export function aplicarVinculo(dados, caso = {}, blocoIA = '') {
     'aviso prévio indenizado proporcional, na forma da Lei nº 12.506/2011',
     ...(dados.VALOR_SALDO_SALARIO ? ['saldo de salário'] : []),
     'e a entrega das guias para habilitação no seguro-desemprego, sob pena de indenização substitutiva, nos termos da Súmula nº 389, item II, do Colendo Tribunal Superior do Trabalho',
-  ].join('; ').replace('; e a entrega', '; e a entrega');
+  ].join('; ');
   return dados;
 }
 
@@ -202,6 +202,7 @@ export const CAMPOS_TEMPLATE = [
   'VINC_PJ_IDENT', 'DATA_SAIDA_PROJETADA', 'VINC_PJ_FICTICIA', 'VINC_PESSOALIDADE', 'VINC_ONEROSIDADE',
   'VINC_NAO_EVENTUALIDADE', 'VINC_SUBORDINACAO', 'VALOR_13_VINCULO', 'PERIODO_13_VINCULO',
   'VALOR_SEGURO_DESEMPREGO', 'SEGURO_DESEMPREGO_RESUMO', 'VALOR_DANO_MATERIAL_PJ', 'VALOR_FGTS_UNICIDADE',
+  'VINC_FRASE_REGISTRO', 'VINC_RETORNO_FRASE', 'VINC_DECLARACAO', 'VINC_PARCELAS',
 ];
 
 export const FLAGS_TEMPLATE = [
@@ -212,7 +213,7 @@ export const FLAGS_TEMPLATE = [
   'acidente_trabalho', 'acidente_risco', 'acidente_culpa', 'dano_itens', 'modulos_estimativa',
   'pensao_vitalicia', 'folgas_trabalhadas', 'tem_ferias_vencidas', 'tem_verba_por_hora', 'DEZ_MINUTOS_APURAR',
   'vinculo', 'vinculo_parcial', 'vinculo_pj', 'vinculo_mei', 'vinculo_sem_registro', 'vinculo_superveniente',
-  'vinculo_pj_mei', 'vinculo_foro', 'vinculo_arbitragem',
+  'vinculo_pj_mei', 'vinculo_pj_mei_direto', 'vinculo_foro', 'vinculo_arbitragem',
 ];
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
