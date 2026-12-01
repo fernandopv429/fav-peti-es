@@ -775,7 +775,9 @@ export function calcularVerbasCaso(caso = {}, dadosCct = null) {
   //     fator 2. Divisor 220 (180 só com OK do advogado — vai no aviso).
   const folgasTotais = folgasMes && meses ? round2(folgasMes * meses) : null;
   const fatorFt = caso.ft_variante === 'B' ? 1 : 2;
-  const horasFolga = PARAMS_HORAS.horas_jornada_dia;
+  // A jornada do dia de folga é a do plantão: 12h na 12x36; nas demais escalas,
+  // o módulo legal de 8h (antes eram 12h para todas).
+  const horasFolga = /12\s*x\s*36/i.test(String(caso.escala || '')) || !caso.escala ? PARAMS_HORAS.horas_jornada_dia : 8;
   const porFolga = horaNormal ? round2(horasFolga * horaNormal * fatorFt) : null;
   const porFolgaInformado = Number(caso.val_ft) || null;
   if (porFolga && folgasTotais) {
