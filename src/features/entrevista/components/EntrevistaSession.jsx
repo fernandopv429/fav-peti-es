@@ -265,7 +265,6 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
     const dadosReceita = aj.dadosReceita || [];
     const dadosCep = aj.dadosCep || [];
     const blocos = aj.blocos || {};
-    setFilaOpen(false);
     setMessages([
       { role: 'user', text: `📋 Caso recebido via webhook — ${casoDb.recl_nome || caso.recl_nome || 'Caso'}` },
       { role: 'assistant', text: 'Petição gerada automaticamente pelo webhook. Confira o documento e exporte quando revisar.' },
