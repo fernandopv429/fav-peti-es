@@ -1190,6 +1190,12 @@ export function montarDadosTemplate({ caso = {}, calculos = [], attrs = {}, dado
   Object.assign(dados, dadosFolgas(caso, (calculos || []).find((c) => c.item === 'Folgas trabalhadas (100%)'), dados));
   dados.FRASE_FOLGA_4X2 = fraseFolga4x2(dados);
   dados.FRASE_4X2_INVALIDA = fraseInvalida4x2(dados);
+  // Os tópicos de VT e auxílio-alimentação NAS FOLGAS narram labor em folga:
+  // sem folgas na ficha, proibido afirmar (módulo de folgas, item 5).
+  if (!dados.folgas_trabalhadas) {
+    dados.vale_transporte = false;
+    dados.auxilio_alimentacao = false;
+  }
 
   // ADI 6.002: remissão dos pedidos estimados e tópico "DO VALOR DOS PEDIDOS".
   dados.REMISSAO_E = REMISSAO_E;
