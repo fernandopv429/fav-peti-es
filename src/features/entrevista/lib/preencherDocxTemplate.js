@@ -1,5 +1,6 @@
 import PizZip from 'pizzip';
 import Docxtemplater from 'docxtemplater';
+import { formatarPadraoFav } from './formatacaoFav';
 
 // ============================================================
 // Concordância de gênero (quando a reclamante é mulher)
@@ -504,6 +505,9 @@ export function preencherDocxTemplate(arrayBuffer, dados, { permitirPendencias =
   const generoRecl = (dados?.RECL_GENERO || '').toUpperCase();
   if (generoRecl === 'F') aplicarGenero(outZip);
   else aplicarGeneroMasc(outZip);
+  // MÓDULO DE FORMATAÇÃO FAV (01/12/2026): 21 pt depois de todo parágrafo,
+  // nenhum parágrafo vazio de espaçador, tópico amarrado ao texto, Arial 12.
+  formatarPadraoFav(outZip);
   // Conferência final: peça com defeito não é gerada.
   if (!permitirPendencias) {
     const achados = conferirDocumentoFinal(outZip, dados);
