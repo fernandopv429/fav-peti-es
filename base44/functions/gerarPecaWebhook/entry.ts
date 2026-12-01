@@ -584,11 +584,13 @@ export default async function(req) {
     // vigência e alerta do sumaríssimo, para conferência do advogado.
     try {
       const soma = (calculos || []).reduce((s, c) => s + (c.foraDaCausa || /^Honorários/.test(c.item || '') ? 0 : (Number(c.valor) || 0)), 0);
-      const rito = soma > 0 && soma <= 40 * salarioMinimoEm(new Date()) ? 'sumaríssimo' : 'ordinário';
+      // Rito sempre ordinário (regra do Luis, 01/12/2026); dentro da alçada, só aviso.
+      const rito = 'ordinário';
+      const dentroAlcada = soma > 0 && soma <= 40 * salarioMinimoEm(new Date());
       const pedidosSemValor = [];
       if (caso.tem_pensao) pedidosSemValor.push('pensão mensal vitalícia');
       if ((calculos || []).some((c) => /a apurar/i.test(c.item || ''))) pedidosSemValor.push('10 minutos de descanso');
-      avisos.push(...avisosAdi6002({ calculos, rito, pedidosSemValor }));
+      avisos.push(...avisosAdi6002({ calculos, rito, dentroAlcada, pedidosSemValor }));
     } catch (e) {
       avisos.push(`ADI 6.002: falha ao montar a tabela de pedidos (${e?.message || e}).`);
     }
