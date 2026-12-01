@@ -9,6 +9,8 @@ import { base44 } from "@/api/base44Client";
 export function useCasosWebhook({ intervaloMs = 60000 } = {}) {
   const [casos, setCasos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [versao, setVersao] = useState(0);
+  const recarregar = () => setVersao((v) => v + 1);
 
   useEffect(() => {
     let vivo = true;
@@ -22,17 +24,21 @@ export function useCasosWebhook({ intervaloMs = 60000 } = {}) {
     carregar();
     const t = intervaloMs ? setInterval(carregar, intervaloMs) : null;
     return () => { vivo = false; if (t) clearInterval(t); };
-  }, [intervaloMs]);
+  }, [intervaloMs, versao]);
 
   // "aguardando_dados" não é Fila: a peça nem foi gerada (falta dado do Fav Sales).
-  const naFila = casos.filter((c) => c.status !== "pronto" && c.status !== "em_analise" && c.status !== "aguardando_dados");
-  const gerando = casos.filter((c) => c.status === "em_analise");
-  const revisadas = casos.filter((c) => c.status === "pronto");
+  // Protocoladas (01/12/2026) saem de todas as listas e têm a sua.
+  const ativos = casos.filter((c) => !c.protocolada);
+  const naFila = ativos.filter((c) => c.status !== "pronto" && c.status !== "em_analise" && c.status !== "aguardando_dados");
+  const gerando = ativos.filter((c) => c.status === "em_analise");
+  const revisadas = ativos.filter((c) => c.status === "pronto");
+  const aguardando = ativos.filter((c) => c.status === "aguardando_dados");
+  const protocoladas = casos.filter((c) => c.protocolada);
   const agora = new Date();
   const noMes = casos.filter((c) => {
     const d = new Date(c.created_date);
     return d.getMonth() === agora.getMonth() && d.getFullYear() === agora.getFullYear();
   });
 
-  return { casos, loading, naFila, gerando, revisadas, noMes };
+  return { casos, loading, naFila, gerando, revisadas, aguardando, protocoladas, noMes, recarregar };
 }
