@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Inbox, Link, useLocation } from "react-router-dom";
 import {
   Home, Scale, LogOut, FolderOpen, MessagesSquare, Webhook, Users,
 } from "lucide-react";
@@ -16,6 +16,7 @@ const NAV = [
     group: "Petições",
     items: [
       { label: "Gerar por Entrevista", icon: MessagesSquare, path: "/entrevista" },
+      { label: "Petições", icon: Inbox, path: "/peticoes" },
       { label: "Modelos", icon: FolderOpen, path: "/modelos" },
       { label: "Webhooks", icon: Webhook, path: "/webhooks" },
       { label: "Usuários e acessos", icon: Users, path: "/usuarios-acessos" },

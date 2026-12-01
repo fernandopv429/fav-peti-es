@@ -53,7 +53,7 @@ export default function Home() {
   };
   const ind = useMemo(() => calcularIndicadores(casos, periodoId), [casos, periodoId]);
   const rotuloPeriodo = ind.periodo.id === "7d" ? "últimos 7 dias" : ind.periodo.id === "30d" ? "últimos 30 dias" : "últimos 12 meses";
-  const abrirFila = () => navigate("/entrevista?fila=pendentes");
+  const abrirFila = () => navigate("/peticoes?aba=fila");
   const abrirCaso = (id) => navigate(`/entrevista?caso=${encodeURIComponent(id)}`);
   // Detalhamento: janela com os casos por trás do número/barra clicado.
   const [alvo, setAlvo] = useState(null);

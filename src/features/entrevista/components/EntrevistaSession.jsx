@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Loader2, FileText, FileDown, Library, RefreshCw, CheckCircle2, ScrollText, AlertTriangle, Inbox, Wand2, BadgeCheck, Check, Hourglass, Send,
 } from 'lucide-react';
@@ -50,6 +50,7 @@ function Passo({ n, estado, rotulo }) {
 // `casoInicial` / `filaInicial`: atalhos vindos do painel Início
 // (/entrevista?caso=ID abre o caso; ?fila=pendentes|confirmadas abre a lista).
 export default function EntrevistaSession({ casoInicial = null, filaInicial = null } = {}) {
+  const navigate = useNavigate();
   // Histórico técnico da sessão (traços de ferramentas, retornos de API e
   // erros) — alimenta apenas o modal de logs.
   const [messages, setMessages] = useState([]);
@@ -254,8 +255,8 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
     if (atalhoUsado.current || !cadastroCarregado) return;
     if (filaInicial === 'pendentes' || filaInicial === 'confirmadas' || filaInicial === 'protocoladas') {
       atalhoUsado.current = true;
-      setFilaModo(filaInicial);
-      setFilaOpen(true);
+      // As listas viraram a página Petições (01/12/2026).
+      navigate(`/peticoes?aba=${{ pendentes: 'fila', confirmadas: 'revisadas', protocoladas: 'protocoladas' }[filaInicial]}`);
       return;
     }
     if (!casoInicial) return;
@@ -410,7 +411,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
             </span>
           )}
           <button
-            onClick={() => { setFilaModo('pendentes'); setFilaOpen(true); }}
+            onClick={() => navigate('/peticoes?aba=fila')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
               filaCount > 0
                 ? 'bg-primary/15 border-primary/40 text-primary-ink hover:bg-primary/25'
@@ -423,7 +424,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
           </button>
           {/* Casos que não viraram peça por falta de dados do Fav Sales (fase 1) */}
           <button
-            onClick={() => { setFilaModo('aguardando'); setFilaOpen(true); }}
+            onClick={() => navigate('/peticoes?aba=aguardando')}
             className={btnNeutro}
             title="Entrevistas que chegaram sem salário, datas ou escala — aguardando o comercial completar"
           >
@@ -431,7 +432,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
             {aguardandoCount > 0 && <span className="font-semibold text-destructive">{aguardandoCount}</span>}
           </button>
           <button
-            onClick={() => { setFilaModo('confirmadas'); setFilaOpen(true); }}
+            onClick={() => navigate('/peticoes?aba=revisadas')}
             className={btnNeutro}
             title="Petições com revisão confirmada"
           >
@@ -440,7 +441,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
           </button>
           {/* Iniciais já protocoladas (marcação interna, 01/12/2026) */}
           <button
-            onClick={() => { setFilaModo('protocoladas'); setFilaOpen(true); }}
+            onClick={() => navigate('/peticoes?aba=protocoladas')}
             className={btnNeutro}
             title="Iniciais marcadas como protocoladas"
           >
