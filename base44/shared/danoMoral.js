@@ -72,7 +72,7 @@ function itensFixosFim(d, caso) {
     if (concreto.length >= 20) out.push(concreto[0].toUpperCase() + concreto.slice(1));
   }
   if (d.periculosidade) out.push('Não teve o adicional de periculosidade integrado ao cálculo das horas extras');
-  if (d.vale_transporte || d.auxilio_alimentacao) out.push(`Não recebeu ${[d.vale_transporte && 'vale-transporte', d.auxilio_alimentacao && 'auxílio-alimentação'].filter(Boolean).join(' e ')} nos dias de folga trabalhados`);
+  if (d.folgas_trabalhadas && (d.vale_transporte || d.auxilio_alimentacao)) out.push(`Não recebeu ${[d.vale_transporte && 'vale-transporte', d.auxilio_alimentacao && 'auxílio-alimentação'].filter(Boolean).join(' e ')} nos dias de folga trabalhados`);
   if (d.assiduidade) out.push('Não recebeu integralmente a bonificação de assiduidade prometida');
   if (d.salarios_em_aberto) out.push('Teve salários pagos com atraso ou não pagos');
   if (d.desconto_indevido || caso.tem_desconto_indevido) out.push('Sofreu descontos indevidos em sua remuneração');
