@@ -274,6 +274,19 @@
         "null"
       ],
       "title": "Revisado em"
+    },
+    "protocolada": {
+      "type": "boolean",
+      "default": false,
+      "description": "Inicial já protocolada (marcação interna, só para separar no sistema — 01/12/2026)"
+    },
+    "protocolada_em": {
+      "type": "string",
+      "description": "Quando foi marcada como protocolada (automático)"
+    },
+    "protocolada_por": {
+      "type": "string",
+      "description": "Quem marcou como protocolada (automático)"
     }
   },
   "required": [
