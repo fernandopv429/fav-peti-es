@@ -186,6 +186,11 @@ export const CAMPOS_TEMPLATE = [
   'VALOR_PERICULOSIDADE_HE_REFLEXOS_TEXTO', 'VALOR_MULTAS_CONV',
   'VALOR_FT_REFLEXOS', 'VALOR_FT_REFLEXOS_TEXTO',
   'VALOR_INTEGRACAO_REFLEXOS', 'VALOR_INTEGRACAO_REFLEXOS_TEXTO',
+  // Vínculo (modelo v52).
+  'VINC_FORMA_PAGAMENTO', 'VINC_ADMISSAO_CLT', 'VINC_DATA_RESCISAO_SIMULADA', 'VINC_DATA_RETORNO', 'VINC_PJ_OU_MEI',
+  'VINC_PJ_IDENT', 'DATA_SAIDA_PROJETADA', 'VINC_PJ_FICTICIA', 'VINC_PESSOALIDADE', 'VINC_ONEROSIDADE',
+  'VINC_NAO_EVENTUALIDADE', 'VINC_SUBORDINACAO', 'VALOR_13_VINCULO', 'PERIODO_13_VINCULO',
+  'VALOR_SEGURO_DESEMPREGO', 'SEGURO_DESEMPREGO_RESUMO', 'VALOR_DANO_MATERIAL_PJ', 'VALOR_FGTS_UNICIDADE',
 ];
 
 export const FLAGS_TEMPLATE = [
@@ -195,6 +200,8 @@ export const FLAGS_TEMPLATE = [
   'vale_transporte', 'auxilio_alimentacao', 'doenca_ocupacional', 'estabilidade_doenca',
   'acidente_trabalho', 'acidente_risco', 'acidente_culpa', 'dano_itens', 'modulos_estimativa',
   'pensao_vitalicia', 'folgas_trabalhadas', 'tem_ferias_vencidas', 'tem_verba_por_hora', 'DEZ_MINUTOS_APURAR',
+  'vinculo', 'vinculo_parcial', 'vinculo_pj', 'vinculo_mei', 'vinculo_sem_registro', 'vinculo_superveniente',
+  'vinculo_pj_mei', 'vinculo_foro', 'vinculo_arbitragem',
 ];
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
