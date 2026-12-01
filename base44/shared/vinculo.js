@@ -215,6 +215,15 @@ export function dadosVinculo(caso = {}, { blocoIA = '', diasAviso = null } = {})
     vinculo_sem_registro: tipo === 'sem_registro',
     vinculo_superveniente: tipo === 'superveniente',
     vinculo_pj_mei: pjMei,
+    // PJ/MEI "direto" (sem período CLT antes): parágrafo da imposição da PJ.
+    vinculo_pj_mei_direto: tipo === 'pj' || tipo === 'mei',
+    VINC_FRASE_REGISTRO: v.parcial
+      ? 'procedesse ao registro do contrato de trabalho em sua Carteira de Trabalho e Previdência Social por todo o período efetivamente trabalhado'
+      : 'jamais procedesse ao registro do contrato de trabalho em sua Carteira de Trabalho e Previdência Social',
+    VINC_RETORNO_FRASE: dataBR(v.vinc_clt_retorno) ? `Em ${dataBR(v.vinc_clt_retorno)}` : 'Logo em seguida',
+    VINC_DECLARACAO: tipo === 'superveniente'
+      ? `, declarando-se a unicidade contratual e a nulidade da rescisão simulada de ${dataBR(v.vinc_clt_rescisao) || v.vinc_clt_rescisao || ''}`
+      : (tipo === 'pj' || tipo === 'mei') ? ', declarando-se a nulidade do contrato de prestação de serviços' : '',
     vinculo_foro: /^sim/i.test(String(v.vinc_eleicao_foro || '')),
     vinculo_arbitragem: /^sim/i.test(String(v.vinc_arbitragem || '')),
     VINC_FORMA_PAGAMENTO: formaPagamento(v.vinc_pagamento),
