@@ -9,6 +9,7 @@ import { calcularVerbasCaso, salarioMinimoEm } from './mathUtils';
 import { montarDadosTemplate, aplicarDanoMoral } from './dadosTemplate';
 import { avisosAdi6002 } from '../../../../base44/shared/adi6002.js';
 import { avisosVinculo } from '../../../../base44/shared/vinculo.js';
+import { avisosFolgas } from '../../../../base44/shared/folgas.js';
 import { redigirTesesIA } from './redacaoTeses';
 import { listarModelosAtivos, rankearModelos } from './matching';
 import { gerarFaltantesTexto } from './guiaCampos';
@@ -338,6 +339,12 @@ export async function gerarDadosPeca({ texto, fileUrls, attrs, onTool, redigirIA
     if (calculos.some((c) => /a apurar/i.test(c.item || ''))) pedidosSemValor.push('10 minutos de descanso');
     avisosAdi6002({ calculos, rito: soma > 0 && soma <= 40 * salarioMinimoEm(new Date()) ? 'sumaríssimo' : 'ordinário', pedidosSemValor })
       .forEach((a) => notify(`⚖ ${a}`));
+  } catch (e) {
+    console.error(e);
+  }
+  // FOLGAS TRABALHADAS (módulo v1, 01/12/2026).
+  try {
+    avisosFolgas(caso, calculos, { escala12x36: /12\s*x\s*36/i.test(String(caso.escala || '')) }).forEach((a) => notify(`⚖ ${a}`));
   } catch (e) {
     console.error(e);
   }
