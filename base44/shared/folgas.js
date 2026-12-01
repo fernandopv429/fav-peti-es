@@ -93,7 +93,9 @@ export function dadosFolgas(caso = {}, item = null, d = {}) {
   } else {
     out.FT_PAR_CALCULO = '[A PREENCHER: conta das folgas trabalhadas — falta salário ou quantidade]';
   }
-  const aviso = d.aviso_normal === false ? '' : ' aviso prévio indenizado,';
+  // Aviso prévio só quando ele é pedido na peça (dispensa sem justa causa,
+  // rescisão indireta, reversão).
+  const aviso = d.VALOR_AVISO_PREVIO ? ' aviso prévio indenizado,' : '';
   const dsr = d.escala_12x36
     ? ' e, acolhido o pedido de descaracterização da escala 12x36 formulado em tópico próprio, com o consequente afastamento do parágrafo único do artigo 59-A da Consolidação das Leis do Trabalho, também em descansos semanais remunerados'
     : ' e em descansos semanais remunerados';
