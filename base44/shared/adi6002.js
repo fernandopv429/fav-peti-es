@@ -128,7 +128,7 @@ export function modulosEstimativa(d = {}, calculos = []) {
   const docsVinculo = d.vinculo ? [
     ...(d.vinculo_pj_mei ? ['contrato de prestação de serviços e seus aditivos', 'notas fiscais emitidas em todo o período'] : []),
     `comprovantes de pagamento e extratos bancários das transferências ao reclamante${d.vinculo_pj_mei ? ' e à pessoa jurídica' : ''}`,
-    ...(d.vinculo_pj_mei ? ['contrato social e alterações'] : []),
+    ...(d.vinculo_pj || d.vinculo_superveniente ? ['contrato social e alterações'] : []),
     'registros de acesso às dependências e aos sistemas da reclamada',
     'comunicações internas, e-mails e mensagens trocadas com o reclamante',
     'organogramas e relação de empregados que exerciam a mesma função',
