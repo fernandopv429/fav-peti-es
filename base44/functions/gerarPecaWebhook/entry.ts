@@ -7,6 +7,7 @@ import { classificarGrupo } from '../../shared/grupoFuncao.js';
 import { extrairCnpjs, extrairCeps, enriquecerCnpjs, enriquecerCeps, enriquecerCct, extrairPisoCct, pisoDaBaseCct, pisoDaTabelaOficial, categoriaEntidadeCct, categoriaCct, ufDoCaso, casoEmSP, valorDiarioDaBaseCct, auxAlimentacaoDaTabela } from '../../shared/consultas.js';
 import { computeFlags, redigirTesesIA, problemasNosBlocos } from '../../shared/redacao.js';
 import { avaliarInfortunio } from '../../shared/infortunio.js';
+import { avisosVinculo } from '../../shared/vinculo.js';
 
 // ============================================================
 // Geração automática de petição a partir de um WebhookEvento
@@ -589,6 +590,14 @@ export default async function(req) {
       avisos.push(...avisosAdi6002({ calculos, rito, pedidosSemValor }));
     } catch (e) {
       avisos.push(`ADI 6.002: falha ao montar a tabela de pedidos (${e?.message || e}).`);
+    }
+    // VÍNCULO (módulo v2, 01/12/2026): checklist e alertas permanentes.
+    if (caso.vinculo) {
+      try {
+        avisos.push(...avisosVinculo(caso, { calculos }));
+      } catch (e) {
+        avisos.push(`Vínculo: falha ao montar os avisos (${e?.message || e}).`);
+      }
     }
 
     const ORDEM_BLOCOS = [
