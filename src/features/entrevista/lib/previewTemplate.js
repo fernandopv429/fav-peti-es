@@ -102,7 +102,7 @@ function valorParaHtml(v, highlight) {
     .join('</p><p>');
 }
 
-const OPCIONAIS_VAZIOS = new Set(['VINC_DECLARACAO', 'DANO_SAUDE_FRASE', 'DANO_JORNADA_MADRUGADA']);
+const OPCIONAIS_VAZIOS = new Set(['VINC_DECLARACAO', 'FRASE_FOLGA_4X2', 'FT_CLAUSULA_CCT', 'DANO_SAUDE_FRASE', 'DANO_JORNADA_MADRUGADA']);
 
 // Um valor é "pendente" quando ausente, vazio ou ainda é um marcador [ENTRE COLCHETES].
 const pendente = (v) => v == null || v === '' || /^\s*\[.*\]\s*$/.test(String(v));
