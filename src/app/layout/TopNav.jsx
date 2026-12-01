@@ -8,7 +8,8 @@ import { useCasosWebhook } from "@/features/entrevista/useCasosWebhook";
  */
 const ABAS = [
   { label: "Início", path: "/" },
-  { label: "Entrevistas", path: "/entrevista" },
+  // Tela de trabalho do caso aberto (era "Entrevistas"; renomeada 01/12/2026).
+  { label: "Revisão", path: "/entrevista" },
   // Listas de petições (Fila, Aguardando, Revisadas, Protocoladas) — 01/12/2026.
   { label: "Petições", path: "/peticoes", contador: true },
   { label: "Modelos", path: "/modelos" },

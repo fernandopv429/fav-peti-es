@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Loader2, FileText, FileDown, Library, RefreshCw, CheckCircle2, ScrollText, AlertTriangle, Inbox, Wand2, BadgeCheck, Check, Hourglass, Send,
+  Loader2, FileText, FileDown, Library, RefreshCw, CheckCircle2, ScrollText, AlertTriangle, Inbox, Wand2, BadgeCheck, Check, Hourglass, Send, ArrowLeft,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import SessionLogsModal from '@/features/entrevista/components/SessionLogsModal';
@@ -401,7 +401,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
             {attrs && (attrs.funcao || attrs.tipo_dispensa) && (
               <> · {attrs.funcao || '—'} · {TIPO_DISPENSA_LABELS[attrs.tipo_dispensa]?.split('(')[0]?.trim() || attrs.tipo_dispensa || '—'}</>
             )}
-            {!nomeCaso && ' · Abra a fila e escolha um caso recebido.'}
+            {!nomeCaso && ' · Escolha um caso na página Petições.'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -410,43 +410,15 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
               <Loader2 className="w-3.5 h-3.5 animate-spin" /> Preenchendo a peça...
             </span>
           )}
+          {/* As listas (Fila, Aguardando, Revisadas, Protocoladas) ficam na página
+              Petições (01/12/2026); aqui só o caminho de volta. */}
           <button
             onClick={() => navigate('/peticoes?aba=fila')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-              filaCount > 0
-                ? 'bg-primary/15 border-primary/40 text-primary-ink hover:bg-primary/25'
-                : 'bg-card border-border text-foreground hover:bg-muted'
-            }`}
-            title="Petições a revisar (webhook)"
-          >
-            <Inbox className="w-3.5 h-3.5" /> Fila
-            {filaCount > 0 && <span className="font-semibold">{filaCount}</span>}
-          </button>
-          {/* Casos que não viraram peça por falta de dados do Fav Sales (fase 1) */}
-          <button
-            onClick={() => navigate('/peticoes?aba=aguardando')}
             className={btnNeutro}
-            title="Entrevistas que chegaram sem salário, datas ou escala — aguardando o comercial completar"
+            title="Voltar para a lista de petições"
           >
-            <Hourglass className={`w-3.5 h-3.5 ${aguardandoCount > 0 ? 'text-destructive' : ''}`} /> <span className="hidden sm:inline">Aguardando dados</span>
-            {aguardandoCount > 0 && <span className="font-semibold text-destructive">{aguardandoCount}</span>}
-          </button>
-          <button
-            onClick={() => navigate('/peticoes?aba=revisadas')}
-            className={btnNeutro}
-            title="Petições com revisão confirmada"
-          >
-            <BadgeCheck className="w-3.5 h-3.5 text-success" /> <span className="hidden sm:inline">Revisadas</span>
-            {confirmadasCount > 0 && <span className="text-muted-foreground">{confirmadasCount}</span>}
-          </button>
-          {/* Iniciais já protocoladas (marcação interna, 01/12/2026) */}
-          <button
-            onClick={() => navigate('/peticoes?aba=protocoladas')}
-            className={btnNeutro}
-            title="Iniciais marcadas como protocoladas"
-          >
-            <Send className="w-3.5 h-3.5 text-primary-ink" /> <span className="hidden sm:inline">Protocoladas</span>
-            {protocoladasCount > 0 && <span className="text-muted-foreground">{protocoladasCount}</span>}
+            <ArrowLeft className="w-3.5 h-3.5" /> Voltar para Petições
+            {filaCount > 0 && <span className="font-semibold text-primary-ink">{filaCount} na fila</span>}
           </button>
           <button
             onClick={() => setLogsOpen(true)}
