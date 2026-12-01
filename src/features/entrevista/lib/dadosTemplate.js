@@ -512,7 +512,8 @@ export function montarDadosTemplate({ caso = {}, calculos = [], attrs = {}, dado
     enderecoUltimaTomadora(caso), localInformado, caso.recl2_logradouro, (r2 && r2.endereco), caso.recl1_logradouro, (r1 && r1.endereco),
   ].filter(Boolean).map((s) => String(s).trim()).filter((s) => !rejeitarResid(s));
   dados.LOCAL_PRESTACAO_ENDERECO = candLocal[0] || '[LOCAL DE PRESTAÇÃO]';
-  dados.RITO = attrs.rito === 'sumarissimo' ? 'sumaríssimo' : 'ordinário';
+  // Sempre ordinário (regra do Luis, 01/12/2026) — a escolha manual não vale mais.
+  dados.RITO = 'ordinário';
 
   // 4) Reclamante
   dados.RECL_NOME = (caso.recl_nome || '[NOME DO RECLAMANTE]').toUpperCase();
@@ -1166,14 +1167,11 @@ export function montarDadosTemplate({ caso = {}, calculos = [], attrs = {}, dado
     }
   }
 
-  // RITO pelo valor da causa (decisão do jurídico, 13/11/2026): até 40 salários
-  // mínimos, sumaríssimo; acima, ordinário. Com ente público no polo passivo o
-  // sumaríssimo é vedado (art. 852-A, parágrafo único, da CLT) → ordinário.
-  // Sem valor calculado, mantém a escolha manual (attrs.rito).
-  if (somaCausa > 0) {
-    const limiteSumarissimo = 40 * salarioMinimoEm(new Date());
-    dados.RITO = somaCausa <= limiteSumarissimo && !dados.tomadora_publica ? 'sumaríssimo' : 'ordinário';
-  }
+  // RITO: SEMPRE ordinário (regra do Luis, 01/12/2026), qualquer que seja o
+  // valor da causa. Substitui a regra de 13/11/2026 (até 40 salários mínimos,
+  // sumaríssimo). Valor dentro da alçada vira aviso ao advogado (ADI 6.002).
+  dados.RITO = 'ordinário';
+  dados.DENTRO_ALCADA_SUMARISSIMO = somaCausa > 0 && somaCausa <= 40 * salarioMinimoEm(new Date());
 
   // REDE FINAL do travessão: o relato da entrevista e campos como
   // DESVIO_ATIVIDADES entram na peça literalmente, sem passar pelo
