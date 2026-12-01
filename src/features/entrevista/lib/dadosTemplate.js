@@ -37,6 +37,25 @@ import { enderecoUltimaTomadora } from '../../../../base44/shared/localPrestacao
 import { avaliarInfortunio, descricaoNaFrase } from '../../../../base44/shared/infortunio.js';
 import { itensDanoMoral, fraseSaudeDanoMoral, complementoJornadaDanoMoral } from '../../../../base44/shared/danoMoral.js';
 import { REMISSAO_E, modulosEstimativa } from '../../../../base44/shared/adi6002.js';
+import { dadosVinculo } from '../../../../base44/shared/vinculo.js';
+
+// VÍNCULO (módulo v2, modelo v52): tokens e flags do capítulo de
+// reconhecimento de vínculo. Parágrafo de requisito sem fato da IA vira
+// "[A PREENCHER…]" (o módulo proíbe fórmula genérica) e trava o download.
+export function aplicarVinculo(dados, caso = {}, blocoIA = '') {
+  const v = dadosVinculo(caso, { blocoIA, diasAviso: dados.DIAS_AVISO_PREVIO });
+  Object.assign(dados, v);
+  if (!v.vinculo) return dados;
+  const falta = (rotulo) => `[A PREENCHER: fatos de ${rotulo} — a IA não redigiu]`;
+  if (!dados.VINC_PESSOALIDADE) dados.VINC_PESSOALIDADE = falta('pessoalidade');
+  if (!dados.VINC_ONEROSIDADE) dados.VINC_ONEROSIDADE = falta('onerosidade');
+  if (!dados.VINC_NAO_EVENTUALIDADE) dados.VINC_NAO_EVENTUALIDADE = falta('não eventualidade');
+  if (!dados.VINC_SUBORDINACAO) dados.VINC_SUBORDINACAO = falta('subordinação');
+  if (v.vinculo_pj_mei && !dados.VINC_PJ_FICTICIA) dados.VINC_PJ_FICTICIA = falta('inexistência material da PJ/MEI');
+  // Diferenças do contrato único (superveniente) dependem do extrato/TRCT.
+  dados.VALOR_FGTS_UNICIDADE = '[A PREENCHER: valor das diferenças de FGTS e 40% do contrato único]';
+  return dados;
+}
 
 // DANO MORAL (modelo v49, 27/11/2026): lista "direitos lesados" + duas frases
 // condicionais. Recalcular sempre que o BLOCO_DANO_MORAL mudar (geração pela
@@ -117,6 +136,10 @@ const CALC_CAMPO = {
   // Vigilante fora de SP, com a cláusula equivalente na CCT do estado.
   '10 minutos de descanso (CCT do estado)': 'VALOR_DEZ_MINUTOS',
   'Reflexos de 10 minutos de descanso (CCT do estado)': 'VALOR_DEZ_MINUTOS_REFLEXOS',
+  // VÍNCULO (módulo v2, 01/12/2026).
+  '13º salários (período sem registro)': 'VALOR_13_VINCULO',
+  'Seguro-desemprego (indenização substitutiva)': 'VALOR_SEGURO_DESEMPREGO',
+  'Despesas com a pessoa jurídica (dano material)': 'VALOR_DANO_MATERIAL_PJ',
   'Adicional de periculosidade sobre as horas extras': 'VALOR_PERICULOSIDADE_HE',
   'Reflexos de Adicional de periculosidade sobre as horas extras': 'VALOR_PERICULOSIDADE_HE_REFLEXOS',
 };
@@ -394,6 +417,8 @@ export function montarDadosTemplate({ caso = {}, calculos = [], attrs = {}, dado
     // Memória legível do pedido ("5 horas por plantão, 15 plantões por mês…").
     if (campo === 'VALOR_HE_12X36' && c.resumo) dados.HE_12X36_RESUMO = c.resumo;
     if (campo === 'VALOR_FERIAS_VENCIDAS' && c.resumo) dados.PERIODO_FERIAS_VENCIDAS_CALC = c.resumo;
+    if (campo === 'VALOR_13_VINCULO' && c.resumo) dados.PERIODO_13_VINCULO = c.resumo;
+    if (campo === 'VALOR_SEGURO_DESEMPREGO' && c.resumo) dados.SEGURO_DESEMPREGO_RESUMO = c.resumo;
     // Honorários são calculados À PARTE (15% sobre o valor da causa, art. 85
     // CPC) — padrão do escritório. Não compõem o valor da causa (o rol de
     // pedidos não os lista como valor), senão o fecho fica maior que a soma
@@ -848,7 +873,8 @@ export function montarDadosTemplate({ caso = {}, calculos = [], attrs = {}, dado
   dados.pensao_vitalicia = flag(caso.tem_pensao);
   dados.insalubridade = flag(caso.tem_insalubridade);
   dados.folgas_trabalhadas = flag(caso.tem_ft || caso.val_ft || caso.ft_qtd_media);
-  dados.tem_ferias_vencidas = flag(caso.tem_ferias_vencidas);
+  // No vínculo as férias vencidas saem do cálculo (todos os períodos sem registro).
+  dados.tem_ferias_vencidas = flag(caso.tem_ferias_vencidas || (caso.vinculo && dados.VALOR_FERIAS_VENCIDAS));
 
   // Fallback dos pedidos: tese ligada mas valor não calculado. Era "a apurar em
   // liquidação"; desde a ADI 6.002 (regra FAV 27/11/2026) todo pedido econômico
@@ -962,6 +988,10 @@ export function montarDadosTemplate({ caso = {}, calculos = [], attrs = {}, dado
   if (!dados.BLOCO_DANO_MORAL && temDanoMoralConcreto(caso)) {
     dados.BLOCO_DANO_MORAL = dados.DANO_MORAL_FATO_ESPECIFICO || narrativaDanoMoral(caso);
   }
+  // VÍNCULO (modelo v52): flags, identificação da PJ, saída projetada e os
+  // parágrafos de fato da IA. Antes do dano moral, que usa dados.vinculo.
+  aplicarVinculo(dados, caso, blocos?.BLOCO_VINCULO || '');
+
   // Lista do v49: só aproveita o bloco da IA (itens "- "); a narrativa acima
   // (prosa, modelos antigos) não vira lista e cai na reserva determinística.
   {
