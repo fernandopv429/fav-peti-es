@@ -40,6 +40,7 @@ const DOC_CCT = 'instrumentos coletivos que entenda aplicáveis';
 const DOC_SST = 'PGR, PCMSO, LTCAT, PPP e fichas de entrega de EPI, com o respectivo certificado de aprovação';
 const DOC_SAUDE = 'atestados de saúde ocupacional, prontuário médico e Comunicação de Acidente de Trabalho';
 const DOC_TRANSF = 'comprovantes de transferência bancária e de pagamentos realizados fora da folha';
+const DOC_CONVOCACAO = 'registros de convocação para folgas, dobras e plantões extras e livros ou planilhas de substituição e cobertura de posto';
 
 // d = dados do template (flags + VALOR_*); calculos = itens do mathUtils.
 export function modulosEstimativa(d = {}, calculos = []) {
@@ -85,10 +86,12 @@ export function modulosEstimativa(d = {}, calculos = []) {
   }
   if (d.folgas_trabalhadas) {
     const vtAux = [d.vale_transporte && 'o vale-transporte', d.auxilio_alimentacao && 'o auxílio-alimentação'].filter(Boolean).join(' e ');
-    add(`Labor em folgas e feriados${vtAux ? ' e verbas correspondentes' : ''}`,
-      `A quantidade de folgas e feriados trabalhados indicada na causa de pedir é a média que o reclamante consegue reconstituir de memória e representa o mínimo da pretensão; o número exato consta das escalas, dos registros de ponto e das convocações internas, em poder da reclamada (artigo 324, § 1º, inciso III, do CPC)${vtAux ? `, e dele dependem também ${vtAux} devidos nesses dias` : ''}. ` +
+    // Módulo de folgas trabalhadas (01/12/2026), item 35: os cinco elementos.
+    add(`Das folgas, domingos e feriados trabalhados${vtAux ? ' e verbas correspondentes' : ''}`,
+      'A quantidade de dias de folga em que o reclamante foi convocado ao labor é a média que consegue reconstituir de memória e representa o mínimo da pretensão. O número exato consta das escalas de serviço, dos registros de convocação, dos controles de jornada e dos recibos de pagamento, documentos que a reclamada é obrigada a produzir e conservar e dos quais o reclamante jamais recebeu cópia. A quantificação depende, ainda, da evolução da base de cálculo pelos reajustes normativos e pela integração das parcelas salariais habituais. Incide, portanto, o artigo 324, § 1º, inciso III, do Código de Processo Civil' +
+        (vtAux ? `, e da mesma quantidade dependem ${vtAux} devidos nesses dias. ` : '. ') +
         params(calculos, /^Folgas trabalhadas/),
-      [DOC_PONTO, DOC_ESCALA, DOC_HOLERITE]);
+      [DOC_PONTO, DOC_ESCALA, DOC_CONVOCACAO, DOC_HOLERITE, DOC_TRANSF]);
   }
   if (d.VALOR_PERICULOSIDADE_HE) {
     add('Adicional de periculosidade sobre as horas extras',
@@ -134,7 +137,7 @@ export function modulosEstimativa(d = {}, calculos = []) {
     'organogramas e relação de empregados que exerciam a mesma função',
     ...(d.vinculo_superveniente ? ['prontuário, recibos e termo de rescisão do período registrado'] : []),
   ] : [];
-  const ordem = [...docsVinculo, DOC_PONTO, DOC_ESCALA, DOC_HOLERITE, DOC_COMPENSACAO, DOC_TRANSF, DOC_CCT, DOC_SST, DOC_SAUDE];
+  const ordem = [...docsVinculo, DOC_PONTO, DOC_ESCALA, DOC_CONVOCACAO, DOC_HOLERITE, DOC_COMPENSACAO, DOC_TRANSF, DOC_CCT, DOC_SST, DOC_SAUDE];
   docsVinculo.forEach((x) => docs.add(x));
   const lista = ordem.filter((x) => docs.has(x));
   return { modulos: mods, documentos: lista.length ? lista.join('; ') : [DOC_PONTO, DOC_HOLERITE].join('; ') };
