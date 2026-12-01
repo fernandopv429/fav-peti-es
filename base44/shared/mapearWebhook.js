@@ -1,5 +1,6 @@
 import { presumirRescisaoNaElaboracao, aplicarIntervaloPadrao } from './mathUtils.js';
 import { enderecoUltimaTomadora } from './localPrestacao.js';
+import { mapearVinculo } from './vinculo.js';
 // Mapeamento determinístico do payload do webhook → objeto `caso`.
 // Fonte unica do contrato do webhook (a copia do frontend foi removida por ser morta).
 
@@ -573,6 +574,10 @@ export function mapearCasoDeWebhook(data) {
   if (/persegu|ass[ée]dio|humilh|constrang|amea[çc]|xing|retalia/i.test(relato)) caso.tem_dano_moral = true;
 
   caso.comarca_uf = extrairUF(caso.local_prestacao || caso.recl_endereco);
+
+  // Trabalho sem registro (item 15 do Fav Sales, 01/12/2026): grava
+  // caso.vinculo e fixa a admissão pelas regras do módulo de vínculo.
+  mapearVinculo(d, caso);
 
   // Sem data de rescisão, a data da elaboração faz as vezes dela (contrato
   // ainda não encerrado formalmente). Sem isto o cálculo inteiro cai.
