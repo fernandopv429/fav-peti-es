@@ -12,8 +12,8 @@
 //     centralizado, não numerado): keepNext + keepLines, sem recuo de 1ª linha.
 //     O primeiro parágrafo depois do tópico ganha keepLines.
 //  4. Fonte Arial 12 em todos os runs (nome exato "Arial").
-// Alinhamento: justificado onde o modelo não define outro (centralizados, como
-// "RECLAMAÇÃO TRABALHISTA" e a assinatura, continuam centralizados).
+// Alinhamento: mantido o do modelo (corpo justificado; título da peça e
+// assinatura centralizados).
 // Sem quebra de página manual. Só mexe em word/document.xml (cabeçalho e
 // rodapé do timbrado ficam intactos).
 // ============================================================
@@ -116,7 +116,9 @@ function ajustarPPr(p, { topico, seguraLinhas }) {
   } else if (seguraLinhas) {
     lista.push({ nome: 'w:keepLines', xml: '<w:keepLines/>' });
   }
-  if (!lista.some((f) => f.nome === 'w:jc')) lista.push({ nome: 'w:jc', xml: '<w:jc w:val="both"/>' });
+  // Alinhamento: o do modelo (corpo já vem justificado). Não se força
+  // "justificado" onde o parágrafo não define, porque ali vale o estilo —
+  // ex.: "RECLAMAÇÃO TRABALHISTA" é centralizado pelo estilo, não pelo parágrafo.
   return `${abre}<w:pPr>${ordenar(lista, ORDEM_PPR).map((f) => f.xml).join('')}</w:pPr>${resto}`;
 }
 
