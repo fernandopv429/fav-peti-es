@@ -9,6 +9,7 @@ import NewPetition from "@/pages/NewPetition";
 import PetitionView from "@/pages/PetitionView";
 import Modelos from "@/pages/Modelos";
 import GerarPorEntrevista from "@/pages/GerarPorEntrevista";
+import Peticoes from "@/pages/Peticoes";
 import Webhooks from "@/pages/Webhooks";
 import UsuariosAcessos from "@/pages/UsuariosAcessos";
 import NotFound from "@/pages/NotFound";
@@ -68,6 +69,7 @@ export default function AppRoutes() {
 
         {/* Petições */}
         <Route path="/entrevista" element={<GerarPorEntrevista />} />
+        <Route path="/peticoes" element={<Peticoes />} />
         {/* Aposentada: sem entrada no menu, mantida acessível por URL para comparação
             com /entrevista. Remover quando a entrevista estiver validada. */}
         <Route path="/nova-peticao" element={<NewPetition />} />
