@@ -102,6 +102,7 @@ export default async function(req) {
 
     // 2) Mapeia o caso + cria (ou atualiza) o registro "gerando"
     const caso = mapearCasoDeWebhook(data);
+    nomeCasoRef = caso.recl_nome || "";
 
     // 2a) DADOS MÍNIMOS (fase 1, 19/11/2026). Sem salário real, admissão, saída,
     // escala/horário e tipo de dispensa a peça saía sem base de cálculo (Karina:
