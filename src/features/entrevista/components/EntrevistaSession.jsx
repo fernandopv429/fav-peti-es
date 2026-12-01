@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Loader2, FileText, FileDown, Library, RefreshCw, CheckCircle2, ScrollText, AlertTriangle, Inbox, Wand2, BadgeCheck, Check, Hourglass, Send, ArrowLeft,
+  Loader2, FileText, FileDown, Library, RefreshCw, CheckCircle2, ScrollText, AlertTriangle, Wand2, Check, ArrowLeft,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import SessionLogsModal from '@/features/entrevista/components/SessionLogsModal';
@@ -19,7 +19,6 @@ import {
 } from '@/features/entrevista/lib/previewTemplate';
 import ComentarioTrecho from '@/features/entrevista/components/ComentarioTrecho';
 import EscolherTopico from '@/features/entrevista/components/EscolherTopico';
-import FilaWebhooks from '@/features/entrevista/components/FilaWebhooks';
 import PainelCct from '@/features/entrevista/components/PainelCct';
 import AprovacaoEntrevista from '@/features/entrevista/components/AprovacaoEntrevista';
 import { montarDadosTemplate, aplicarDanoMoral } from '@/features/entrevista/lib/dadosTemplate';
@@ -71,12 +70,7 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
   const [casoWebhook, setCasoWebhook] = useState(null);
   // Id do CasoTrabalhista aberto pela fila — usado para marcar a revisão confirmada
   const [casoDbId, setCasoDbId] = useState(null);
-  const [filaOpen, setFilaOpen] = useState(false);
-  const [filaModo, setFilaModo] = useState('pendentes');
   const [filaCount, setFilaCount] = useState(0);
-  const [confirmadasCount, setConfirmadasCount] = useState(0);
-  const [protocoladasCount, setProtocoladasCount] = useState(0);
-  const [aguardandoCount, setAguardandoCount] = useState(0);
 
   // Documento vivo — preview do template .docx preenchido
   const [docHtml, setDocHtml] = useState('');
@@ -124,9 +118,6 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
         // Protocoladas (01/12/2026) saem das demais contagens e têm a sua.
         const ativos = webhooks.filter((c) => !c.protocolada);
         setFilaCount(ativos.filter((c) => c.status !== 'pronto' && c.status !== 'aguardando_dados').length);
-        setConfirmadasCount(ativos.filter((c) => c.status === 'pronto').length);
-        setAguardandoCount(ativos.filter((c) => c.status === 'aguardando_dados').length);
-        setProtocoladasCount(webhooks.filter((c) => c.protocolada).length);
       })
       .catch(() => {});
   };
@@ -561,7 +552,6 @@ export default function EntrevistaSession({ casoInicial = null, filaInicial = nu
           onFechar={() => { setTrechoSelecionado(''); setTopicoEscolhido(null); }}
         />
       )}
-      <FilaWebhooks open={filaOpen} onOpenChange={setFilaOpen} onSelecionar={abrirCasoPronto} modo={filaModo} onAlterado={atualizarFilaCount} />
       <SessionLogsModal open={logsOpen} onOpenChange={setLogsOpen} messages={[...messages, ...consoleLogs]} />
     </div>
   );
