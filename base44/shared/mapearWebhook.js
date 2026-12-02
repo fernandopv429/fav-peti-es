@@ -45,6 +45,18 @@ function normalizarData(s) {
   return s;
 }
 
+// Condições insalubres relatadas na entrevista (NR-15). Ignora o termo quando
+// vem negado logo antes ("não havia produtos químicos", "sem ruído").
+const RX_INSALUBRE = /insalubr|banheiros?\s+(p[úu]blicos?|coletivos?)|limpeza\s+(de|dos?|das?)\s+(banheiros?|sanit[áa]rios?|vasos?)|sanit[áa]rios|lixo|esgoto|produtos?\s+qu[íi]micos?|agentes?\s+(qu[íi]micos?|biol[óo]gicos?)|material\s+biol[óo]gico|sangue|secre[çc][õo]es|pacientes?|hospital|ru[íi]do|barulho\s+(alto|excessivo|intenso)|calor\s+(excessivo|intenso|forte)|c[âa]mara\s+fria|frio\s+(excessivo|intenso)|poeira|umidade|mofo|radia[çc][ãa]o|solventes?|graxa|[óo]leo\s+mineral|fuma[çc]a|cloro|soda\s+c[áa]ustica/gi;
+function relatoInsalubre(texto) {
+  const t = String(texto || '');
+  for (const m of t.matchAll(RX_INSALUBRE)) {
+    const antes = t.slice(Math.max(0, m.index - 25), m.index);
+    if (!/\b(n[ãa]o|sem|nunca|nenhum[a]?)\b[^.;]*$/i.test(antes)) return true;
+  }
+  return false;
+}
+
 function mapearTipoDispensa(s) {
   const t = String(s || '').toLowerCase().trim();
   if (/sem\s+justa\s+causa/.test(t)) return 'sem_justa_causa';
@@ -579,6 +591,15 @@ export function mapearCasoDeWebhook(data) {
   // Relato em forma de anotação ainda pode trazer fato de dano moral
   // (perseguição, assédio, humilhação): isso basta para pedir a verba.
   if (/persegu|ass[ée]dio|humilh|constrang|amea[çc]|xing|retalia/i.test(relato)) caso.tem_dano_moral = true;
+
+  // INSALUBRIDADE: "Não" no formulário quer dizer que o reclamante NÃO RECEBIA
+  // o adicional, e não que não tem direito (decisão do escritório, 02/12/2026).
+  // Havendo relato de condição insalubre no Resumo dos Fatos, o tópico é
+  // obrigatório.
+  if (!caso.tem_insalubridade && relatoInsalubre(relato)) {
+    caso.tem_insalubridade = true;
+    caso.insalubridade_por_relato = true;
+  }
 
   caso.comarca_uf = extrairUF(caso.local_prestacao || caso.recl_endereco);
 
