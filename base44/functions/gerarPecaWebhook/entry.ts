@@ -97,7 +97,10 @@ export default async function(req) {
     const casosExistentes = origemEventoId
       ? await base44.asServiceRole.entities.CasoTrabalhista.filter({ origem_evento_id: origemEventoId }).catch(() => [])
       : [];
-    const casoExistente = casosExistentes?.[0] || null;
+    // Correção feita num caso específico (Preencher dados / Refazer peça) vai
+    // para ESSE caso; senão, o mais antigo do lead de origem.
+    const ordenados = [...(casosExistentes || [])].sort((a, b) => String(a.created_date).localeCompare(String(b.created_date)));
+    const casoExistente = ordenados.find((c) => body.caso_id && c.id === body.caso_id) || ordenados[0] || null;
     const petitionIdExistente = casoExistente?.analise_json?.petition_id || null;
 
     // 2) Mapeia o caso + cria (ou atualiza) o registro "gerando"
@@ -229,6 +232,18 @@ export default async function(req) {
     } else {
       const casoCriado = await base44.asServiceRole.entities.CasoTrabalhista.create(casoCampos);
       casoId = casoCriado.id;
+      // DISPARO DUPLO. O webhookReceber e o workflow chegam aqui quase juntos e
+      // os dois criavam o caso (Marco Antonio, Ana Paula, Matheus…). Depois de
+      // criar, confere: se outro disparo criou antes, esta execução apaga a
+      // própria cópia e para — fica só o caso mais antigo.
+      const irmaos = await base44.asServiceRole.entities.CasoTrabalhista
+        .filter({ origem_evento_id: origemEventoId }).catch(() => []);
+      const primeiro = [...(irmaos || [])].sort((a, b) =>
+        String(a.created_date).localeCompare(String(b.created_date)) || String(a.id).localeCompare(String(b.id)))[0];
+      if (primeiro && primeiro.id !== casoId) {
+        await base44.asServiceRole.entities.CasoTrabalhista.delete(casoId).catch(() => {});
+        return Response.json({ ok: true, ignorado: true, motivo: 'disparo duplicado: o caso já está sendo gerado por outra execução', caso_id: primeiro.id });
+      }
     }
 
     // 3) Enriquecimento oficial (CNPJ/CEP/CCT) direto nas APIs

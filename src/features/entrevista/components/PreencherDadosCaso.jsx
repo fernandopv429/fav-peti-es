@@ -108,7 +108,7 @@ export default function PreencherDadosCaso({ caso: c, onClose, onSalvo }) {
       }
       if (!Object.keys(novos).length) { toast.info('Nenhum dado foi alterado.'); setSalvando(false); return; }
       await base44.entities.WebhookEvento.update(eventoId, { payload: { ...payload, data: { ...(payload.data || {}), ...novos } } });
-      const r = await base44.functions.invoke('gerarPecaWebhook', { evento_id: eventoId, forcar: true });
+      const r = await base44.functions.invoke('gerarPecaWebhook', { evento_id: eventoId, caso_id: c.id, forcar: true });
       if (r?.data?.error) throw new Error(r.data.error);
       if (r?.data?.aguardando_dados) toast.warning(`Ainda faltam: ${(r.data.pendencias || []).join(', ')}`);
       else toast.success('Dados salvos e peça gerada. Ela está na Fila.');

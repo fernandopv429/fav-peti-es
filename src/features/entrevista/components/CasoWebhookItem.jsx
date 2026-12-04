@@ -55,7 +55,7 @@ export default function CasoWebhookItem({ caso: c, onSelecionar, onEditar, onAlt
     setRefazendo(true);
     const t = toast.loading(`Refazendo a peça de ${c.recl_nome || 'reclamante'}…`);
     try {
-      const r = await base44.functions.invoke('gerarPecaWebhook', { evento_id: eventoId, forcar: true });
+      const r = await base44.functions.invoke('gerarPecaWebhook', { evento_id: eventoId, caso_id: c.id, forcar: true });
       if (r?.data?.error) throw new Error(r.data.error);
       toast.success('Peça refeita.', { id: t });
     } catch (e) {
